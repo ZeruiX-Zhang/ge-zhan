@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; background: #f7f6f3; }
+  body { margin: 0; min-height: 100vh; overflow-x: hidden; background: #f7f6f3; color: #1a1a1c; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: inherit; }
+  @keyframes ink-drift-1 {
+    0%, 100% { transform: translate(-6%, -4%) scale(1); opacity: 0.5; }
+    50% { transform: translate(4%, 3%) scale(1.18); opacity: 0.72; }
+  }
+  @keyframes ink-drift-2 {
+    0%, 100% { transform: translate(5%, 2%) scale(1.1); opacity: 0.4; }
+    50% { transform: translate(-4%, -3%) scale(0.96); opacity: 0.6; }
+  }
+  @keyframes ink-drift-3 {
+    0%, 100% { transform: translate(0%, 4%) scale(1.05); opacity: 0.32; }
+    50% { transform: translate(3%, -2%) scale(1.22); opacity: 0.5; }
+  }
+  @keyframes pet-bob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(-8px) rotate(-2.5deg); }
+    60% { transform: translateY(-3px) rotate(2deg); }
+  }
+  @keyframes pet-shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    30% { transform: scaleX(0.82); opacity: 0.6; }
+    60% { transform: scaleX(0.92); opacity: 0.8; }
+  }
+  @keyframes pet-wiggle {
+    0%, 78%, 100% { transform: rotate(0deg) translateY(0); }
+    82% { transform: rotate(-5deg) translateY(-4px); }
+    86% { transform: rotate(4deg) translateY(-6px); }
+    90% { transform: rotate(-3deg) translateY(-3px); }
+    94% { transform: rotate(2deg) translateY(-1px); }
+  }
+  @keyframes pet-drag-swing {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  .resume-entry { border-bottom:1px solid rgba(26,26,28,0.07); }
+  .resume-entry > summary { list-style:none; cursor:pointer; outline:none; }
+  .resume-entry > summary:focus-visible { box-shadow:inset 3px 0 0 rgba(26,26,28,.3); }
+  .resume-entry > summary::-webkit-details-marker { display:none; }
+  .resume-row { display:grid; grid-template-columns:160px 1fr 28px; gap:24px; padding:24px 0; }
+  .resume-toggle { width:28px; height:28px; margin-top:1px; border:1px solid rgba(26,26,28,0.12); border-radius:50%; display:grid; place-items:center; color:rgba(26,26,28,0.48); transition:transform 240ms ease, background 180ms ease, color 180ms ease; }
+  .resume-toggle::before { content:'+'; font:300 20px/1 Georgia,serif; transform:translateY(-1px); }
+  .resume-entry[open] .resume-toggle { transform:rotate(45deg); background:#1a1a1c; color:#f7f6f3; }
+  .resume-entry > summary:hover .resume-toggle { border-color:rgba(26,26,28,0.3); }
+  .resume-detail { margin:0 0 28px 184px; padding:22px 24px 24px; border-left:1px solid rgba(26,26,28,0.14); background:rgba(255,255,255,0.42); }
+  .resume-detail-label { margin:0 0 8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(26,26,28,.42); }
+  .resume-detail-block + .resume-detail-block { margin-top:20px; }
+  .resume-detail ul { margin:0; padding-left:18px; }
+  .resume-detail li { margin:7px 0; padding-left:3px; font-size:14px; line-height:1.72; color:rgba(26,26,28,.68); text-wrap:pretty; }
+  .contact-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid rgba(26,26,28,.1); border-bottom:1px solid rgba(26,26,28,.1); }
+  .contact-item { min-width:0; border:0; border-right:1px solid rgba(26,26,28,.08); background:transparent; padding:24px 22px; text-align:left; cursor:pointer; color:#1a1a1c; transition:background 180ms ease; }
+  .contact-item:last-child { border-right:0; }
+  .contact-item:hover { background:rgba(255,255,255,.5); }
+  .contact-item:focus-visible { outline:1px solid rgba(26,26,28,.38); outline-offset:-1px; }
+  .contact-value { display:block; margin-top:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Instrument Serif',Georgia,serif; font-size:20px; }
+  .contact-heading { display:flex; align-items:end; justify-content:space-between; gap:28px; margin-bottom:30px; }
+  @keyframes copy-dialog-in { from { opacity:0; transform:translateY(7px) scale(.98); } to { opacity:1; transform:none; } }
+  @media (max-width:680px) {
+    nav { padding-left:20px !important; padding-right:20px !important; }
+    nav > div { gap:18px !important; overflow-x:auto; white-space:nowrap; scrollbar-width:none; }
+    nav > div::-webkit-scrollbar { display:none; }
+    nav > div > * { flex:0 0 auto; }
+    #experience, #projects, #demos, #articles { padding-left:20px !important; padding-right:20px !important; }
+    .resume-row { grid-template-columns:1fr 28px; gap:14px; }
+    .resume-period { grid-column:1; }
+    .resume-main { grid-column:1; }
+    .resume-toggle { grid-column:2; grid-row:1 / span 2; }
+    .resume-detail { margin-left:0; padding:20px; }
+    .contact-grid { grid-template-columns:1fr; }
+    .contact-item { border-right:0; border-bottom:1px solid rgba(26,26,28,.08); padding:19px 4px; }
+    .contact-item:last-child { border-bottom:0; }
+    .contact-heading { display:block; }
+    .contact-heading > p { margin-top:14px !important; text-align:left !important; }
+  }
+</style>
+</helmet>
+
+<section data-screen-label="首页 v2（浅色）" style="position:relative; min-height:100vh">
+
+  <!-- ============ NAV ============ -->
+  <nav style="position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:18px 40px; background:rgba(247,246,243,0.82); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid rgba(26,26,28,0.06)">
+    <a href="#" style="font-family:'Instrument Serif', Georgia, serif; font-style:italic; font-size:24px; color:#1a1a1c">Zhangruopan</a>
+    <div style="display:flex; align-items:center; gap:32px; font-size:14px">
+      <a href="#experience" style="color:rgba(26,26,28,0.62); transition:color 150ms" style-hover="color:#1a1a1c">{{ tNavExperience }}</a>
+      <a href="#projects" style="color:rgba(26,26,28,0.62); transition:color 150ms" style-hover="color:#1a1a1c">{{ tNavProjects }}</a>
+      <a href="#demos" style="color:rgba(26,26,28,0.62); transition:color 150ms" style-hover="color:#1a1a1c">{{ tNavDemos }}</a>
+      <a href="#articles" style="color:rgba(26,26,28,0.62); transition:color 150ms" style-hover="color:#1a1a1c">{{ tNavArticles }}</a>
+      <a href="#contact" style="color:rgba(26,26,28,0.62); transition:color 150ms" style-hover="color:#1a1a1c">{{ tNavContact }}</a>
+      <button type="button" onClick="{{ toggleLocale }}" style="border:1px solid rgba(26,26,28,0.14); cursor:pointer; border-radius:9999px; background:transparent; padding:7px 16px; font-size:13px; font-weight:500; color:#1a1a1c; transition:background 150ms" style-hover="background:rgba(26,26,28,0.05)">{{ tLangLabel }}</button>
+    </div>
+  </nav>
+
+  <!-- ============ HERO：简洁个人信息 + 中国风氛围视频层 ============ -->
+  <header style="position:relative; overflow:hidden">
+    <!-- 氛围背景：有视频用视频，否则用水墨动效占位 -->
+    <div aria-hidden="true" style="position:absolute; inset:0; pointer-events:none">
+      <sc-if value="{{ hasHeroVideo }}" hint-placeholder-val="{{ false }}">
+        <video src="{{ heroVideoUrl }}" autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(0.35) contrast(0.92)"></video>
+      </sc-if>
+      <sc-if value="{{ noHeroVideo }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute; right:-14%; top:-30%; width:62%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 42% 44%, rgba(26,26,28,0.16), rgba(26,26,28,0.05) 46%, transparent 68%); filter:blur(34px); animation:ink-drift-1 19s ease-in-out infinite"></div>
+        <div style="position:absolute; right:6%; top:16%; width:38%; aspect-ratio:1.2; border-radius:50%; background:radial-gradient(circle at 55% 50%, rgba(74,88,120,0.14), rgba(74,88,120,0.04) 52%, transparent 70%); filter:blur(28px); animation:ink-drift-2 24s ease-in-out infinite"></div>
+        <div style="position:absolute; right:-6%; bottom:-36%; width:50%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 50% 40%, rgba(26,26,28,0.1), transparent 64%); filter:blur(30px); animation:ink-drift-3 28s ease-in-out infinite"></div>
+      </sc-if>
+      <!-- 轻纱遮罩：保证文字可读、并向下融入页面底色 -->
+      <div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(247,246,243,0.94) 0%, rgba(247,246,243,0.72) 52%, rgba(247,246,243,0.38) 100%)"></div>
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(247,246,243,0.6) 0%, rgba(247,246,243,0) 40%, rgba(247,246,243,1) 96%)"></div>
+    </div>
+
+    <div style="position:relative; max-width:880px; margin:0 auto; padding:120px 40px 96px">
+      <p style="margin:0; font-size:14px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(26,26,28,0.45)">{{ tHeroEyebrow }}</p>
+      <h1 style="margin:20px 0 0; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-style:italic; font-size:76px; line-height:1.02; color:#1a1a1c">Zhangruopan</h1>
+      <p style="margin:28px 0 0; max-width:560px; font-size:19px; line-height:1.7; color:rgba(26,26,28,0.68); text-wrap:pretty">{{ tHeroIntro }}</p>
+    </div>
+  </header>
+
+  <!-- ============ 工作经历 ============ -->
+  <section id="experience" style="max-width:880px; margin:0 auto; padding:0 40px 96px; scroll-margin-top:96px">
+    <h2 style="margin:0 0 8px; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:34px; color:#1a1a1c">{{ tNavExperience }}</h2>
+    <div style="height:1px; background:rgba(26,26,28,0.1); margin-bottom:8px"></div>
+    <sc-for list="{{ experiences }}" as="job" hint-placeholder-count="2">
+      <details class="resume-entry">
+        <summary class="resume-row">
+          <div class="resume-period" style="font-size:14px; color:rgba(26,26,28,0.45); font-variant-numeric:tabular-nums; padding-top:3px">{{ job.period }}</div>
+          <div class="resume-main">
+            <h3 style="margin:0; font-size:18px; font-weight:600; color:#1a1a1c">{{ job.title }}</h3>
+            <p style="margin:8px 0 0; font-size:15px; line-height:1.65; color:rgba(26,26,28,0.62); max-width:560px; text-wrap:pretty">{{ job.body }}</p>
+          </div>
+          <span class="resume-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="resume-detail">
+          <div class="resume-detail-block">
+            <p class="resume-detail-label">{{ tResponsibilities }}</p>
+            <ul><sc-for list="{{ job.responsibilities }}" as="item"><li>{{ item }}</li></sc-for></ul>
+          </div>
+          <div class="resume-detail-block">
+            <p class="resume-detail-label">{{ tKeyResults }}</p>
+            <ul><sc-for list="{{ job.results }}" as="item"><li>{{ item }}</li></sc-for></ul>
+          </div>
+        </div>
+      </details>
+    </sc-for>
+  </section>
+
+  <!-- ============ 项目经历 ============ -->
+  <section id="projects" style="max-width:880px; margin:0 auto; padding:0 40px 96px; scroll-margin-top:96px">
+    <h2 style="margin:0 0 8px; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:34px; color:#1a1a1c">{{ tNavProjects }}</h2>
+    <div style="height:1px; background:rgba(26,26,28,0.1); margin-bottom:8px"></div>
+    <sc-for list="{{ projectItems }}" as="project" hint-placeholder-count="5">
+      <details class="resume-entry">
+        <summary class="resume-row">
+        <div class="resume-period" style="font-size:14px; color:rgba(26,26,28,0.45); font-variant-numeric:tabular-nums; padding-top:5px">{{ project.period }}</div>
+        <div class="resume-main">
+          <div style="font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(26,26,28,0.42)">{{ project.role }}</div>
+          <h3 style="margin:7px 0 0; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:23px; color:#1a1a1c">{{ project.title }}</h3>
+          <p style="margin:8px 0 0; max-width:560px; font-size:14.5px; line-height:1.7; color:rgba(26,26,28,0.62); text-wrap:pretty">{{ project.summary }}</p>
+        </div>
+        <span class="resume-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="resume-detail">
+          <div class="resume-detail-block">
+            <p class="resume-detail-label">{{ tProjectWork }}</p>
+            <ul><sc-for list="{{ project.work }}" as="item"><li>{{ item }}</li></sc-for></ul>
+          </div>
+          <div class="resume-detail-block">
+            <p class="resume-detail-label">{{ tProjectImpact }}</p>
+            <ul><sc-for list="{{ project.impact }}" as="item"><li>{{ item }}</li></sc-for></ul>
+          </div>
+        </div>
+      </details>
+    </sc-for>
+  </section>
+
+  <!-- ============ 作品 Demo ============ -->
+  <section id="demos" style="max-width:880px; margin:0 auto; padding:0 40px 96px; scroll-margin-top:96px">
+    <h2 style="margin:0 0 8px; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:34px; color:#1a1a1c">{{ tNavDemos }}</h2>
+    <div style="height:1px; background:rgba(26,26,28,0.1); margin-bottom:24px"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+      <a href="https://example.com/" target="_blank" rel="noreferrer" style="display:block; border-radius:14px; border:1px solid rgba(26,26,28,0.08); background:#fff; overflow:hidden; transition:transform 200ms, box-shadow 200ms" style-hover="transform:translateY(-3px); box-shadow:0 14px 34px rgba(26,26,28,0.09)">
+        <div style="aspect-ratio:16/9; background:#eceae5; overflow:hidden">
+          <img src="media/trail-images/trail-interface.svg" alt="" style="width:100%; height:100%; object-fit:cover">
+        </div>
+        <div style="padding:18px 20px 20px">
+          <div style="font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(26,26,28,0.42)">{{ demo1.meta }}</div>
+          <h3 style="margin:7px 0 0; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:21px; color:#1a1a1c">{{ demo1.title }}</h3>
+          <p style="margin:7px 0 0; font-size:14px; line-height:1.6; color:rgba(26,26,28,0.6); text-wrap:pretty">{{ demo1.summary }}</p>
+        </div>
+      </a>
+      <a href="https://example.com/" target="_blank" rel="noreferrer" style="display:block; border-radius:14px; border:1px solid rgba(26,26,28,0.08); background:#fff; overflow:hidden; transition:transform 200ms, box-shadow 200ms" style-hover="transform:translateY(-3px); box-shadow:0 14px 34px rgba(26,26,28,0.09)">
+        <div style="aspect-ratio:16/9; background:#eceae5; overflow:hidden">
+          <img src="media/trail-images/trail-agent.svg" alt="" style="width:100%; height:100%; object-fit:cover">
+        </div>
+        <div style="padding:18px 20px 20px">
+          <div style="font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(26,26,28,0.42)">{{ demo2.meta }}</div>
+          <h3 style="margin:7px 0 0; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:21px; color:#1a1a1c">{{ demo2.title }}</h3>
+          <p style="margin:7px 0 0; font-size:14px; line-height:1.6; color:rgba(26,26,28,0.6); text-wrap:pretty">{{ demo2.summary }}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ 文章作品集 ============ -->
+  <section id="articles" style="max-width:880px; margin:0 auto; padding:0 40px 120px; scroll-margin-top:96px">
+    <h2 style="margin:0 0 8px; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:34px; color:#1a1a1c">{{ tNavArticles }}</h2>
+    <div style="height:1px; background:rgba(26,26,28,0.1); margin-bottom:8px"></div>
+    <sc-for list="{{ articleItems }}" as="article" hint-placeholder-count="3">
+      <a href="{{ article.externalUrl }}" target="_blank" rel="noreferrer" style="display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:20px; padding:20px 0; border-bottom:1px solid rgba(26,26,28,0.07); transition:background 150ms" style-hover="background:rgba(26,26,28,0.02)">
+        <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap">
+          <h3 style="margin:0; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:21px; line-height:1.35; color:#1a1a1c">{{ article.title }}</h3>
+          <span style="font-size:12px; letter-spacing:0.08em; color:rgba(26,26,28,0.42); border:1px solid rgba(26,26,28,0.12); border-radius:9999px; padding:2px 10px; white-space:nowrap">{{ article.platform }}</span>
+        </div>
+        <span style="font-size:14px; color:rgba(26,26,28,0.42); font-variant-numeric:tabular-nums">{{ article.date }}</span>
+      </a>
+    </sc-for>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer id="contact" style="border-top:1px solid rgba(26,26,28,0.08); scroll-margin-top:96px">
+    <div style="max-width:880px; margin:0 auto; padding:64px 40px 42px">
+      <div class="contact-heading">
+        <div>
+          <p style="margin:0 0 8px; font-size:12px; letter-spacing:.13em; text-transform:uppercase; color:rgba(26,26,28,.42)">{{ tContactEyebrow }}</p>
+          <h2 style="margin:0; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:38px; color:#1a1a1c">{{ tContactTitle }}</h2>
+        </div>
+        <p style="margin:0; max-width:340px; font-size:14px; line-height:1.7; color:rgba(26,26,28,.52); text-align:right">{{ tContactIntro }}</p>
+      </div>
+      <div class="contact-grid">
+        <sc-for list="{{ contactItems }}" as="contact" hint-placeholder-count="3">
+          <button type="button" class="contact-item" onClick="{{ contact.onClick }}" aria-label="{{ contact.ariaLabel }}">
+            <span style="display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(26,26,28,.42)"><span>{{ contact.label }}</span><span aria-hidden="true" style="font-size:16px; letter-spacing:0">↗</span></span>
+            <span class="contact-value">{{ contact.value }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; padding-top:30px; font-size:13px; color:rgba(26,26,28,.4)">
+        <span>© 2026 Zhangruopan</span>
+        <span>{{ tContactHint }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <sc-if value="{{ copyDialogVisible }}" hint-placeholder-val="{{ false }}">
+    <div role="presentation" style="position:fixed; inset:0; z-index:110; display:grid; place-items:center; padding:20px; background:rgba(247,246,243,.46); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px)">
+      <div role="dialog" aria-modal="true" aria-labelledby="copy-dialog-title" style="width:300px; max-width:calc(100vw - 40px); border:1px solid rgba(26,26,28,.1); border-radius:16px; background:rgba(255,255,255,.94); box-shadow:0 18px 50px rgba(26,26,28,.14); padding:20px; animation:copy-dialog-in 180ms ease both">
+        <p style="margin:0; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:rgba(26,26,28,.4)">{{ copyDialogLabel }}</p>
+        <h2 id="copy-dialog-title" style="margin:7px 0 0; font-family:'Instrument Serif',Georgia,serif; font-weight:400; font-size:25px; color:#1a1a1c">{{ tCopyQuestion }}</h2>
+        <p style="margin:12px 0 0; padding:10px 12px; border-radius:9px; background:rgba(26,26,28,.045); font-size:13px; line-height:1.5; color:rgba(26,26,28,.68); overflow-wrap:anywhere">{{ copyDialogValue }}</p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px">
+          <button type="button" onClick="{{ closeCopyDialog }}" style="border:0; cursor:pointer; border-radius:999px; background:transparent; padding:8px 14px; font-size:13px; color:rgba(26,26,28,.55)" style-hover="background:rgba(26,26,28,.05); color:#1a1a1c">{{ tCancel }}</button>
+          <button type="button" onClick="{{ confirmCopy }}" style="border:0; cursor:pointer; border-radius:999px; background:#1a1a1c; padding:8px 17px; min-width:70px; font-size:13px; color:#fff; transition:opacity 150ms" style-hover="opacity:.84">{{ copyButtonLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ AGENT PET ============ -->
+  <sc-if value="{{ petVisible }}" hint-placeholder-val="{{ false }}">
+    <div onPointerDown="{{ onPetDown }}" style="position:fixed; z-index:70; user-select:none; touch-action:none; left:{{ petLeft }}; top:{{ petTop }}; cursor:{{ petCursor }}">
+      <sc-if value="{{ bubbleVisible }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; right:76px; bottom:118px; width:max-content; max-width:210px; border-radius:14px 14px 4px 14px; background:#fff; border:1px solid rgba(26,26,28,0.08); box-shadow:0 10px 26px rgba(26,26,28,0.12); padding:9px 13px; font-size:13px; line-height:1.55; color:rgba(26,26,28,0.78); pointer-events:none">{{ tBubble }}</div>
+      </sc-if>
+      <div aria-label="打开作品集 Agent" role="button" style="position:relative; height:130px; width:100px">
+        <span style="position:absolute; left:16px; right:16px; bottom:-2px; height:12px; border-radius:9999px; background:rgba(26,26,28,0.16); filter:blur(6px); animation:{{ shadowAnim }}"></span>
+        <img src="{{ petImage }}" alt="" draggable="{{ false }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; filter:drop-shadow(0 12px 20px rgba(60,80,180,0.28)); transform-origin:50% 90%; animation:{{ petAnim }}; transition:transform 200ms, opacity 180ms">
+      </div>
+      <button type="button" onClick="{{ minimizePet }}" onPointerDown="{{ stopPress }}" aria-label="最小化 Agent" style="position:absolute; right:-6px; top:-4px; display:flex; height:22px; width:22px; align-items:center; justify-content:center; border:1px solid rgba(26,26,28,0.1); cursor:pointer; border-radius:9999px; background:rgba(255,255,255,0.92); color:rgba(26,26,28,0.55); backdrop-filter:blur(4px); font-size:12px; line-height:1; opacity:0.75" style-hover="opacity:1; color:#1a1a1c">−</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ petMinimized }}" hint-placeholder-val="{{ false }}">
+    <button type="button" onClick="{{ restorePet }}" aria-label="恢复 Agent" style="position:fixed; bottom:20px; right:20px; z-index:70; display:flex; height:46px; width:46px; align-items:center; justify-content:center; border:1px solid rgba(26,26,28,0.08); cursor:pointer; border-radius:9999px; background:#fff; padding:4px; overflow:hidden; box-shadow:0 14px 34px rgba(80,100,200,0.22)">
+      <img src="media/agent-pet/dragon-cutout.png" alt="" style="width:100%; height:100%; object-fit:cover; object-position:50% 8%; border-radius:9999px">
+    </button>
+  </sc-if>
+
+  <!-- ============ AGENT CHAT PANEL：精致浅色玻璃 ============ -->
+  <sc-if value="{{ chatOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; left:{{ panelLeft }}; top:{{ panelTop }}; z-index:80; width:400px; max-width:calc(100vw - 32px); border-radius:20px; background:rgba(255,255,255,0.72); box-shadow:0 24px 60px rgba(26,26,28,0.16), inset 0 1px 1px rgba(255,255,255,0.9); backdrop-filter:blur(28px) saturate(1.5); -webkit-backdrop-filter:blur(28px) saturate(1.5); overflow:hidden"
+      style-before="content:''; position:absolute; inset:0; border-radius:inherit; padding:1px; background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(26,26,28,0.1) 45%, rgba(26,26,28,0.08)); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none">
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 12px">
+        <h2 style="margin:0; font-family:'Instrument Serif', Georgia, serif; font-weight:400; font-size:20px; color:#1a1a1c">{{ tAgentTitle }}</h2>
+        <button type="button" onClick="{{ closeChat }}" aria-label="Close agent chat" style="display:flex; height:30px; width:30px; align-items:center; justify-content:center; border:none; cursor:pointer; border-radius:9999px; background:rgba(26,26,28,0.06); color:rgba(26,26,28,0.6); font-size:12px; transition:background 150ms" style-hover="background:rgba(26,26,28,0.12)">✕</button>
+      </div>
+
+      <div style="max-height:280px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; padding:4px 18px 8px; font-size:14px">
+        <sc-for list="{{ messages }}" as="msg" hint-placeholder-count="1">
+          <div style="display:flex; justify-content:{{ msg.justify }}">
+            <div style="max-width:84%; border-radius:{{ msg.radius }}; padding:9px 13px; white-space:pre-line; line-height:1.55; background:{{ msg.bg }}; color:{{ msg.color }}; box-shadow:{{ msg.shadow }}">{{ msg.content }}</div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ chatLoading }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0; font-size:13px; color:rgba(26,26,28,0.4)">{{ tThinking }}</p>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ showSuggestions }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; padding:0 18px 10px; max-height:92px; overflow-y:auto">
+          <sc-for list="{{ suggestions }}" as="sug" hint-placeholder-count="3">
+            <button type="button" onClick="{{ sug.onClick }}" style="border:1px solid rgba(26,26,28,0.12); cursor:pointer; border-radius:9999px; background:rgba(255,255,255,0.6); padding:6px 13px; font-size:12.5px; color:rgba(26,26,28,0.72); transition:background 150ms, color 150ms" style-hover="background:#1a1a1c; color:#fff; border-color:#1a1a1c">{{ sug.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <form onSubmit="{{ onChatSubmit }}" style="display:flex; align-items:center; gap:8px; margin:6px 12px 12px; border-radius:9999px; border:1px solid rgba(26,26,28,0.1); background:rgba(255,255,255,0.85); padding:6px 6px 6px 16px; box-shadow:inset 0 1px 2px rgba(26,26,28,0.04)">
+        <input value="{{ chatInput }}" onChange="{{ onChatInput }}" placeholder="{{ tChatPlaceholder }}" style="min-width:0; flex:1; background:transparent; border:none; outline:none; font-size:14px; color:#1a1a1c">
+        <button type="submit" aria-label="Send message" style="display:flex; height:34px; width:34px; flex-shrink:0; align-items:center; justify-content:center; border:none; cursor:pointer; border-radius:9999px; background:#1a1a1c; color:#fff; font-size:13px; transition:opacity 150ms" style-hover="opacity:0.85">➤</button>
+      </form>
+    </div>
+  </sc-if>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#1a1a1c&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;options&quot;: [&quot;#1a1a1c&quot;, &quot;#2A5FDB&quot;, &quot;#1F8A5B&quot;, &quot;#B4552D&quot;], &quot;section&quot;: &quot;外观&quot;}, &quot;showPet&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;AI 模块&quot;}, &quot;heroVideoUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;首页视频&quot;}}">
+class Component extends DCLogic {
+  state = {
+    locale: "zh",
+    petMinimized: false,
+    chatOpen: false,
+    chatInput: "",
+    chatLoading: false,
+    messages: [],
+    petPos: null,
+    dragging: false,
+    petAction: "wave",
+    copyItem: null,
+    copyDone: false
+  };
+
+  componentDidMount() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("zrp-pet-pos"));
+      if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+        this.setState({ petPos: this.clampPos(saved.x, saved.y) });
+      }
+    } catch (err) { /* ignore */ }
+    this.petAssets().forEach((src) => { const image = new Image(); image.src = src; });
+    this.setPetAction("wave", 1800);
+    this.scheduleIdleAction();
+  }
+
+  componentWillUnmount() {
+    window.clearTimeout(this._actionTimer);
+    window.clearTimeout(this._idleTimer);
+    window.clearTimeout(this._copyTimer);
+  }
+
+  petAssets() {
+    return ["wave", "think", "talk", "celebrate", "sleep", "drag"]
+      .map((name) => `media/agent-pet/actions/${name}.webp`);
+  }
+
+  setPetAction(action, duration) {
+    window.clearTimeout(this._actionTimer);
+    this.setState({ petAction: action });
+    if (duration) {
+      this._actionTimer = window.setTimeout(() => this.setState({ petAction: "idle" }), duration);
+    }
+  }
+
+  scheduleIdleAction() {
+    window.clearTimeout(this._idleTimer);
+    this._idleTimer = window.setTimeout(() => {
+      if (!this.state.dragging && !this.state.chatLoading) {
+        const actions = this.state.chatOpen ? ["think", "wave"] : ["wave", "celebrate", "sleep"];
+        const action = actions[Math.floor(Math.random() * actions.length)];
+        this.setPetAction(action, action === "sleep" ? 3600 : 1800);
+      }
+      this.scheduleIdleAction();
+    }, 9000 + Math.random() * 7000);
+  }
+
+  clampPos(x, y) {
+    const w = 100, h = 130;
+    return {
+      x: Math.min(Math.max(x, 4), window.innerWidth - w - 4),
+      y: Math.min(Math.max(y, 4), window.innerHeight - h - 4)
+    };
+  }
+
+  defaultPos() {
+    return { x: window.innerWidth - 100 - 24, y: window.innerHeight - 130 - 28 };
+  }
+
+  t(zh, en) {
+    return this.state.locale === "zh" ? zh : en;
+  }
+
+  openCopyDialog(item) {
+    window.clearTimeout(this._copyTimer);
+    this.setState({ copyItem: item, copyDone: false });
+  }
+
+  closeCopyDialog() {
+    window.clearTimeout(this._copyTimer);
+    this.setState({ copyItem: null, copyDone: false });
+  }
+
+  async confirmCopy() {
+    const value = this.state.copyItem?.value;
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch (error) {
+      const textarea = document.createElement("textarea");
+      textarea.value = value;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    this.setState({ copyDone: true });
+    this._copyTimer = window.setTimeout(() => this.closeCopyDialog(), 850);
+  }
+
+  agentReply(question) {
+    const q = (question || "").toLowerCase();
+    const has = (...keys) => keys.some((k) => q.includes(k.toLowerCase()));
+    if (has("履历", "经历", "career", "工作")) {
+      return this.t(
+        "职业履历：\n· 2024.05 — 2026.05｜维特联合（北京）科技发展公司 · AI 产品\n· 2023.10 — 2024.05｜深圳嘉航电液伺服阀技术有限公司 · 产品\n· 2021.09 — 2023.09｜武警湖北总队 · 义务兵\n\n详见「职业履历」栏目。",
+        "Career:\n· 2024.05 — 2026.05 | Weite United (Beijing) Technology · AI Product\n· 2023.10 — 2024.05 | Shenzhen Jiahang Servo Valve · Product\n· 2021.09 — 2023.09 | Hubei Armed Police Corps · Enlisted\n\nSee the Career section."
+      );
+    }
+    if (has("项目", "project", "案例")) {
+      return this.t(
+        "AI 项目案例：\n· 物流单证智能识别与自动填充系统（0→1 产品负责人，准确率 70%→90%+）\n· 系统操作知识库问答系统 RAG（自动解决率 60%）\n· 克运物流安全管理平台（项目负责人）\n· 维修与试机环节产能优化（年化节约约 36 万元）\n· 核心配件自产化（单件成本降低 70%–80%）\n\n详见「AI 项目案例」栏目。",
+        "Projects:\n· AI Logistics Document Recognition & Auto-fill (0→1 lead, accuracy 70%→90%+)\n· RAG Knowledge-base Q&A (60% auto-resolution)\n· Keyun Logistics Safety Platform (project lead)\n· Repair Capacity Optimization (~¥360K annualized savings)\n· In-house Production of Core Parts (unit cost down 70–80%)\n\nSee the AI Projects section."
+      );
+    }
+    if (has("demo")) {
+      return this.t(
+        "产品 Demo：\n· 〔占位〕Demo 名称\n· 〔占位〕Demo 名称\n\n详见「产品 Demo」栏目。",
+        "Product demos:\n· [Placeholder] Demo Name\n· [Placeholder] Demo Name\n\nSee the Product Demos section."
+      );
+    }
+    if (has("文章", "article", "思考", "知乎", "公众号")) {
+      return this.t(
+        "文章（知乎 @空熵 / 公众号）：\n· 为什么我更建议优先选择便宜 AI，而不是默认使用最强模型？\n· 我们越依赖的 AI 工具，越有可能被控制\n· 小微入局，微信生态任务调度新变革\n· AI 用几小时攻破了国家机密系统，然后被关掉了\n· 你以为 AI 在帮你思考，但你正在丧失思考的能力\n· 你不是懂了，你只是看过\n…共 12 篇，详见「AI 思考」栏目，点击标题可直达原文。",
+        "Articles (Zhihu @Kongshang / WeChat):\n· Why I recommend cheaper AI over defaulting to the strongest model\n· The more we depend on an AI tool, the easier we are to control\n· AI cracked a state secret system in hours — then got shut down\n· You think AI helps you think — you are losing the ability to think\n…12 in total. See the AI Thoughts section; titles link to the originals."
+      );
+    }
+    if (has("一分钟", "one minute")) {
+      return this.t(
+        "一分钟了解他：近 3 年产品经验（其中 2 年 AI 产品），主导物流单证 AI 识别（准确率 70%→90%+，单客户月省约 2 万元）与企业级 RAG 知识库问答（自动解决率 60%）两个 0→1 项目；此前在制造业主导配件自产化与产能优化，年化节约约 36 万元。军旅出身，执行力和抗压能力强。",
+        "One-minute intro: ~3 years in product (2 in AI). Led two 0→1 launches — AI document recognition (accuracy 70%→90%+, ~¥20K/month saved per client) and an enterprise RAG assistant (60% auto-resolution). Previously drove in-house parts production and capacity optimization (~¥360K annualized savings). Military background; strong execution under pressure."
+      );
+    }
+    if (has("面试", "interview")) {
+      return this.t(
+        "为什么值得面试：\n· 两个 0→1 的 AI 项目独立落地，且都有可验证的量化结果（准确率 70%→90%+、自动解决率 60%）\n· 会做技术选型与评估体系：主导 OCR+LLM → 多模态端到端的路线切换，设计分层评估与扰动测试集\n· 方案能标准化复用：单证识别沉淀为公司级能力，服务 3 家百人规模企业客户",
+        "Why interview him:\n· Two 0→1 AI launches with verifiable metrics (accuracy 70%→90%+, 60% auto-resolution)\n· Strong on tech selection & evaluation: led the OCR+LLM → end-to-end multimodal switch; designed layered evaluation and perturbation test sets\n· Solutions standardize and scale: document recognition reused across 3 enterprise clients"
+      );
+    }
+    if (has("成功", "successful")) {
+      return this.t(
+        "最成功的项目：物流单证智能识别与自动填充系统（0→1 产品负责人）。\n把托书/提单等 20–30 字段的手工录入升级为「AI 预填 + 人工复核」：主导 OCR+LLM 向多模态端到端的路线切换，设计分层评估与 Badcase 归因闭环；1 个月交付上线，准确率 70%→90%+，单客户月省约 2 万元，复用至 3 家企业客户。",
+        "Most successful project: AI Logistics Document Recognition & Auto-fill (0→1 lead).\nUpgraded 20–30-field manual entry to AI pre-fill + human review: drove the switch to end-to-end multimodal models, built layered evaluation and a bad-case attribution loop; shipped in 1 month, accuracy 70%→90%+, ~¥20K/month saved per client, reused across 3 clients."
+      );
+    }
+    if (has("失败", "fail")) {
+      return this.t(
+        "〔占位〕一个失败项目：写失败的原因、你的反思、后来怎么改进。",
+        "[Placeholder] A failed project: what went wrong, your reflection, what changed after."
+      );
+    }
+    if (has("优势", "strength", "擅长")) {
+      return this.t(
+        "〔占位〕优势与擅长：写你作为 AI 产品经理最突出的 1—2 项能力和证据。",
+        "[Placeholder] Strengths: your top 1–2 abilities as an AI PM, with evidence."
+      );
+    }
+    if (has("agent")) {
+      return this.t(
+        "〔占位〕如果负责 Agent 产品：写你的方法论——目标用户、场景边界、评估方式。",
+        "[Placeholder] If leading an Agent product: your approach — users, scope boundaries, evaluation."
+      );
+    }
+    if (has("rag")) {
+      return this.t(
+        "〔占位〕怎么看 RAG：写你的真实观点，何时适用、何时不适用。",
+        "[Placeholder] On RAG: your actual view — when it fits, when it doesn't."
+      );
+    }
+    if (has("离开", "leave", "离职")) {
+      return this.t(
+        "〔占位〕为什么离开上一家公司：写一个诚实、简洁的原因。",
+        "[Placeholder] Why he left the last company: an honest, concise reason."
+      );
+    }
+    if (has("研究", "research", "最近")) {
+      return this.t(
+        "〔占位〕最近在研究：写你当前关注的方向和正在做的事。",
+        "[Placeholder] Currently researching: what you're focused on and building now."
+      );
+    }
+    if (has("联系", "contact", "邮箱", "email")) {
+      return this.t(
+        "联系方式：\n· Email：hello@example.com\n· GitHub / 知乎：见页脚链接",
+        "Contact:\n· Email: hello@example.com\n· GitHub / Zhihu: links in the footer"
+      );
+    }
+    return this.t(
+      "我可以罗列本站的客观信息：职业履历、AI 项目案例、产品 Demo、文章列表、联系方式。点下方标签或直接输入关键词。",
+      "I can list the site's factual information: career, AI projects, product demos, articles, and contact. Tap a tag below or type a keyword."
+    );
+  }
+
+  async sendMessage(text) {
+    const trimmed = (text || "").trim();
+    if (!trimmed || this.state.chatLoading) return;
+    const history = this.state.messages.map((message) => ({
+      role: message.role === "agent" ? "assistant" : "user",
+      content: message.content
+    }));
+    this.setState((s) => ({
+      messages: [...s.messages, { role: "user", content: trimmed }],
+      chatInput: "",
+      chatLoading: true
+    }));
+    this.setPetAction("think");
+
+    try {
+      if (window.location.protocol === "file:") throw new Error("Local file mode");
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: trimmed, history })
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.error || "API request failed");
+      }
+
+      const replyId = `reply-${Date.now()}`;
+      this.setState((s) => ({
+        messages: [...s.messages, { id: replyId, role: "agent", content: "" }],
+        chatLoading: false
+      }));
+      this.setPetAction("talk");
+
+      if (response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const delta = decoder.decode(value, { stream: true });
+          if (!delta) continue;
+          this.setState((s) => ({
+            messages: s.messages.map((message) => message.id === replyId
+              ? { ...message, content: message.content + delta }
+              : message)
+          }));
+        }
+      } else {
+        const answer = await response.text();
+        this.setState((s) => ({
+          messages: s.messages.map((message) => message.id === replyId ? { ...message, content: answer } : message)
+        }));
+      }
+      this.setPetAction("celebrate", 1600);
+    } catch (error) {
+      const offlineReply = this.agentReply(trimmed);
+      this.setState((s) => ({
+        messages: [...s.messages, { role: "agent", content: offlineReply }],
+        chatLoading: false
+      }));
+      this.setPetAction("wave", 1400);
+    }
+  }
+
+  handlePetDown(e) {
+    e.preventDefault();
+    const startX = e.clientX, startY = e.clientY;
+    const origin = this.state.petPos || this.defaultPos();
+    let moved = false;
+    const onMove = (ev) => {
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 6) {
+        moved = true;
+        this.setState({ dragging: true, petAction: "drag" });
+      }
+      if (moved) {
+        this.setState({ petPos: this.clampPos(origin.x + dx, origin.y + dy) });
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      if (moved) {
+        this.setState({ dragging: false, petAction: "celebrate" });
+        this.setPetAction("celebrate", 900);
+        const pos = this.state.petPos;
+        if (pos) {
+          try { window.localStorage.setItem("zrp-pet-pos", JSON.stringify(pos)); } catch (err) { /* ignore */ }
+        }
+      } else {
+        if (this.state.chatOpen) {
+          this.setState({ chatOpen: false });
+        } else {
+          this._openChat();
+        }
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
+  _openChat() {
+    const greeting = this.t(
+      "你好！你可以问我关于张若磐的经历、项目和文章观点。",
+      "Hi! Ask me about Zhangruopan's experience, projects, or published ideas."
+    );
+    this.setPetAction("wave", 1600);
+    this.setState((s) => ({
+      chatOpen: true,
+      messages: s.messages.length ? s.messages : [{ role: "agent", content: greeting }]
+    }));
+  }
+
+  panelPosition() {
+    const petPos = this.state.petPos || (typeof window !== "undefined" ? this.defaultPos() : { x: 0, y: 0 });
+    const panelW = 400, panelH = 470, petW = 100, petH = 130, gap = 10, pad = 12;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = petPos.x + petW - panelW;
+    left = Math.min(Math.max(left, pad), Math.max(vw - panelW - pad, pad));
+    let top = petPos.y - panelH - gap;
+    if (top < pad) top = Math.min(petPos.y + petH + gap, vh - panelH - pad);
+    if (top < pad) top = pad;
+    return { left, top };
+  }
+
+  renderVals() {
+    const { locale, petMinimized, chatOpen, chatInput, chatLoading, messages, petPos, petAction, copyItem, copyDone } = this.state;
+    const t = (zh, en) => (locale === "zh" ? zh : en);
+    const panelPos = this.panelPosition();
+    const accent = this.props.accent ?? "#1a1a1c";
+    const contactItems = [
+      { label: "WeChat", value: "quartZ0520" },
+      { label: t("电话", "Phone"), value: "15975386509" },
+      { label: "Mail", value: "415753975zhaang@gmail.com" }
+    ].map((item) => ({
+      ...item,
+      ariaLabel: t(`复制${item.label}：${item.value}`, `Copy ${item.label}: ${item.value}`),
+      onClick: () => this.openCopyDialog(item)
+    }));
+
+    const experiences = [
+      {
+        period: "2024.05 — 2026.05",
+        title: t("维特联合（北京）科技发展公司 · AI 产品", "Weite United (Beijing) Technology · AI Product"),
+        body: t(
+          "对接客户业务方，负责 AI 应用与智能识别需求的收集、转化与交付跟进；主导物流单证 AI 识别与自动填充系统、RAG 知识库问答系统两个 0→1 项目落地，并主导客服 Agent 形态演进规划（已完成 Demo 验证）。",
+          "Gathered and translated client needs for AI applications and intelligent document recognition; led two 0→1 launches — an AI document recognition & auto-fill system and a RAG knowledge-base Q&A system — and drove the customer-service Agent roadmap (demo validated)."
+        ),
+        responsibilities: [
+          t("对接客户业务方，梳理 AI 应用、智能识别与 SaaS 流程优化需求，将业务流程、核心痛点、字段规则、异常场景和验收预期沉淀为结构化需求。", "Partnered with client teams to structure AI, document-recognition, and SaaS workflow needs into processes, pain points, field rules, edge cases, and acceptance criteria."),
+          t("维护需求池、PRD、任务链路与变更记录，跟进评审、排期、测试和交付；参与功能测试、Bug 复现、上线前验收与客户培训。", "Maintained the backlog, PRDs, task links, and change logs; coordinated reviews, schedules, testing, delivery, user training, and go-live acceptance."),
+          t("参与识别样本标注、分类、结果核验与 Badcase 整理，协助定位识别、字段映射和规则边界问题。", "Worked on sample labeling, classification, output verification, and bad-case analysis across recognition, field mapping, and boundary rules.")
+        ],
+        results: [
+          t("1 个月交付物流单证识别系统，准确率由约 70% 提升至 90%+，单客户月省约 2 万元，能力复用至 3 家百人规模客户。", "Delivered the logistics document system in one month; improved accuracy from ~70% to 90%+, saved ~¥20K per client monthly, and reused it across three enterprise clients."),
+          t("治理并入库 1000+ 页操作文档，RAG 知识类问题自动解决率达 60%，客服重复咨询量下降约 50%。", "Governed and ingested 1,000+ pages; the RAG assistant reached 60% auto-resolution and cut repeat support queries by ~50%."),
+          t("完成客服 Agent 演进规划与 Demo 验证，并进入开发排期。", "Completed the customer-service Agent roadmap and demo validation, moving it into development planning.")
+        ]
+      },
+      {
+        period: "2023.10 — 2024.05",
+        title: t("深圳嘉航电液伺服阀技术有限公司 · 产品", "Shenzhen Jiahang Electro-hydraulic Servo Valve · Product"),
+        body: t(
+          "负责竞品与市场分析、基于维修案例的需求洞察与跨部门项目推进；主导两款核心配件自产化（单件成本降低 70%–80%，交付周期缩短 50% 以上）与维修产能优化（年化节约约 36 万元）。",
+          "Owned competitive analysis, repair-case-driven insights, and cross-team delivery; led in-house production of two core parts (unit cost down 70–80%, lead time down 50%+) and repair-capacity optimization (~¥360K annualized savings)."
+        ),
+        responsibilities: [
+          t("持续跟踪原厂件、替代件及第三方维修商，从技术参数、价格、交期和服务模式等维度建立竞品框架，为定价与选型提供依据。", "Tracked OEM, substitute-part, and third-party repair offerings across specifications, price, lead time, and service model to support pricing and selection."),
+          t("以维修案例和客户反馈为一手数据，识别高频故障与客户痛点，评估优先级并推动跨销售、维修工程和生产团队落地。", "Used repair cases and customer feedback to identify recurring failures, prioritize opportunities, and drive delivery across sales, engineering, and production."),
+          t("参与上海博览会参展方案、展示内容、宣传材料与现场客户接待。", "Contributed to exhibition planning, product storytelling, collateral, and on-site customer engagement in Shanghai.")
+        ],
+        results: [
+          t("推动两款核心配件自产化：单件成本降低 70%–80%，综合成本下降约 60%，订单交付周期缩短 50% 以上。", "Brought two core parts in-house: unit cost down 70–80%, total cost down ~60%, and lead time down 50%+."),
+          t("落地维修疑难件分流与工具、配件定置管理，疑难件处理时间缩短 2 小时/件，年化节约约 36 万元。", "Implemented difficult-case triage and workplace organization, saving two hours per difficult unit and ~¥360K annually.")
+        ]
+      },
+      {
+        period: "2021.09 — 2023.09",
+        title: t("武警湖北总队 · 义务兵", "Hubei Armed Police Corps · Enlisted Service"),
+        body: t(
+          "在高压、低容错环境中执行任务与标准化流程复盘，负责班组协调、信息传达与进度跟进；获「四有」优秀个人，射击考核前三、体能考核全 A。",
+          "Executed missions and process reviews in a high-pressure, low-tolerance environment; coordinated squad operations and reporting. Named an outstanding soldier; top-3 marksmanship, all-A fitness."
+        ),
+        responsibilities: [
+          t("参与日常训练计划、任务安排与执行跟进，协助班组人员协调、纪律监督、任务分配和结果反馈。", "Supported daily training plans, mission scheduling, squad coordination, discipline, task allocation, and result reporting."),
+          t("负责集体任务中的信息传达、进度跟进与标准化流程复盘，在高压、严肃、低容错环境下保持稳定输出。", "Handled communication, progress tracking, and standardized reviews while maintaining reliable execution in a high-pressure, low-tolerance environment.")
+        ],
+        results: [
+          t("成功编写党支部和团支部记录文档并通过部队检验；获「四有」优秀个人、入党积极分子。", "Prepared Party and Youth League branch records that passed inspection; recognized as an outstanding individual and Party applicant."),
+          t("射击考试前三，体能考核全 A。", "Placed top three in marksmanship and earned all-A fitness scores.")
+        ]
+      }
+    ];
+
+    const projectItems = [
+      {
+        period: "2025.10 — " + t("至今", "Now"),
+        role: t("0→1 产品负责人", "0→1 Product Lead"),
+        title: t("物流单证智能识别与自动填充系统", "AI Logistics Document Recognition & Auto-fill"),
+        summary: t(
+          "基于多模态大模型构建「批量上传 → AI 识别抽取 → 字段映射填充 → 人工复核 → 入库」全链路，将纯手工录入升级为「AI 预填 + 复核」。识别准确率由约 70% 提升至 90% 以上，单客户月均节省人力成本约 2 万元，单张全链路成本约 1 元；方案标准化复用至 3 家百人规模企业客户。",
+          "Built a multimodal-LLM pipeline (batch upload → AI extraction → field mapping → human review → commit), replacing manual entry with AI pre-fill + review. Accuracy improved from ~70% to 90%+, saving ~¥20K/month per client at ~¥1 per document; standardized and reused across 3 enterprise clients."
+        ),
+        work: [
+          t("独立负责产品侧 0→1：客户调研、单证类型与字段体系、录入流程、验收方式、排期和验收推进；围绕 20–30 个字段设计字段来源、必填规则、映射位置与复核要求。", "Owned product delivery end to end: research, document and field taxonomy, workflow, acceptance, schedule, and rollout; defined source, required rules, mapping, and review for 20–30 fields per document."),
+          t("主导技术路线从「OCR + 大模型」切换为多模态端到端识别；横向评测 Gemini、Claude、GPT，并以准确率、成本、稳定性和 ROI 决定暂缓微调。", "Drove the shift from OCR + LLM to end-to-end multimodal recognition; benchmarked Gemini, Claude, and GPT, and deferred fine-tuning based on accuracy, cost, stability, and ROI."),
+          t("设计分层评估与人工改写扰动测试集，区分识别层与字段映射层误差；建立批量复核、错误归因、提示词和知识库迭代闭环。", "Built layered evaluation and human-edited perturbation sets to isolate recognition vs. mapping errors, plus a review, attribution, prompt, and knowledge iteration loop."),
+          t("协调 5 名研发、3 名测试及客户业务负责人和 20 名一线录入人员，按模板配置、联调、填充优化、验收四阶段推进。", "Coordinated five engineers, three testers, client owners, and 20 frontline operators through configuration, integration, optimization, and acceptance.")
+        ],
+        impact: [
+          t("1 个月完成交付并通过 ≥90% 的客户验收基线；准确率由约 70% 提升至 90% 以上。", "Delivered and passed the ≥90% client acceptance bar in one month, improving accuracy from ~70% to 90%+."),
+          t("首发客户 20 名录入人员由逐字段手工录入转为 AI 预填 + 复核，月均节省约 2 万元（约 1–2 名全职人力）。", "Moved 20 operators from manual entry to AI pre-fill + review, saving ~¥20K monthly—roughly one to two full-time roles."),
+          t("单张全链路成本约 1 元；沉淀字段模板、识别链路及评估优化 SOP，累计服务 3 家百人规模企业客户。", "Kept end-to-end cost near ¥1 per document and standardized templates, the recognition chain, and optimization SOPs across three enterprise clients.")
+        ]
+      },
+      {
+        period: "2024.10 — " + t("至今", "Now"),
+        role: t("AI 产品设计与实现", "AI Product Design & Delivery"),
+        title: t("系统操作知识库问答系统（RAG）", "RAG Knowledge-base Q&A for System Operations"),
+        summary: t(
+          "治理并入库 1000+ 页、覆盖多个异构业务系统的操作文档，搭建 RAG 问答助手承接高频操作类咨询：知识类问题自动解决率达 60%，客服重复咨询量下降约 50%。已完成任务型客服 Agent 演进规划与 Demo 验证，进入开发排期。",
+          "Curated and ingested 1,000+ pages of operation docs across heterogeneous systems into a RAG assistant: 60% auto-resolution of knowledge queries, ~50% fewer repeat tickets. Task-oriented Agent roadmap validated via demo and scheduled for development."
+        ),
+        work: [
+          t("将范围收敛至系统操作文档类问题，主动排除参数配置、设计方案等无标准答案且频繁变动的内容，控制维护成本与错误回答风险。", "Scoped the product to system-operation questions, excluding unstable, non-canonical configuration and solution-design content to control maintenance and answer risk."),
+          t("对比 FAQ、模型训练与 Prompt + RAG 路线；基于存量知识质量、准确率、响应速度、维护成本和更新难度选择 RAG，并制定先校准后入库机制。", "Compared FAQ, model training, and Prompt + RAG; selected RAG based on corpus quality, accuracy, latency, maintenance, and update cost, with a validate-before-ingest gate."),
+          t("按货代、ERP、堆场/码头等系统与操作模块进行切片、分库和跨库召回设计；建立覆盖高频、易混淆和多样表达的评估集及 80% 上线基线。", "Designed system/module-aware chunking, separate indexes, and cross-index retrieval across forwarding, ERP, and yard systems; set an 80% launch baseline with diverse evaluation cases."),
+          t("规划客服助手向任务型 Agent 演进：扩展操作查询、界面引导、历史问题检索和会话中新知识登记，并按风险分级设计权限与人工兜底。", "Planned the move to a task-oriented Agent with operational lookup, UI guidance, history search, and knowledge capture, using risk-tiered permissions and human fallback.")
+        ],
+        impact: [
+          t("治理并入库 1000+ 页、覆盖多个异构业务系统的操作文档，约 1 个多月完成上线。", "Governed and ingested 1,000+ pages across heterogeneous systems and launched in a little over one month."),
+          t("知识类问题自动解决率达 60%，客服重复咨询量下降约 50%。", "Reached 60% auto-resolution for knowledge questions and reduced repeat support queries by ~50%."),
+          t("沉淀范围界定、知识治理、切片策略、评估集和 Badcase 分析等企业级 RAG 落地 SOP。", "Codified an enterprise RAG SOP covering scope, governance, chunking, evaluation, and bad-case analysis.")
+        ]
+      },
+      {
+        period: "2025.10 — 2026.04",
+        role: t("项目负责人", "Project Lead"),
+        title: t("克运物流安全管理平台", "Keyun Logistics Safety Management Platform"),
+        summary: t(
+          "面向堆场安全管理场景建设统一平台，覆盖安全巡检、隐患上报与整改闭环、风险分级、人员培训与数据看板，降低人工台账与跨部门沟通成本。",
+          "A unified platform for yard safety management — inspections, hazard reporting with closed-loop remediation, risk grading, training, and dashboards — cutting manual ledgers and cross-team overhead."
+        ),
+        work: [
+          t("对接客户安全管理、业务部门与实施团队，梳理安全巡检、隐患整改、风险分级和台账统计需求，明确角色、流程、字段规则、状态流转与验收标准。", "Worked with safety, business, and implementation teams to define roles, workflows, field rules, state transitions, and acceptance for inspections, remediation, risk grading, and ledgers."),
+          t("协助输出功能说明、流程图、页面原型、字段清单与异常场景；维护需求池、PRD、任务链路和变更记录。", "Produced functional specs, flows, prototypes, field lists, and edge cases while maintaining the backlog, PRD, task links, and change log."),
+          t("参与功能测试、Bug 复现、回归与上线前验收，并整理培训材料、操作手册和验收文档。", "Participated in functional testing, bug reproduction, regression, pre-launch acceptance, training materials, manuals, and acceptance documents.")
+        ],
+        impact: [
+          t("将线下安全管理流程转为线上表单、流程流转、提醒通知和数据看板。", "Converted offline safety processes into online forms, workflows, notifications, and dashboards."),
+          t("支持客户完成系统试用、问题反馈与验收闭环，提升安全问题发现、处理和追踪效率。", "Supported trial, feedback, and acceptance closure, improving safety-issue discovery, handling, and traceability.")
+        ]
+      },
+      {
+        period: "2024.01 — 2025.04",
+        role: t("方案设计与落地推动", "Solution Design & Rollout"),
+        title: t("维修与试机环节产能优化", "Repair & Test Capacity Optimization"),
+        summary: t(
+          "设计疑难件分流机制（限时研判、超时转专人攻坚）并推动工具定置管理与配件分区编码：疑难件平均处理时间缩短 2 小时/件，月加班成本由 5–6 万元降至 2–3 万元，年化节约约 36 万元。",
+          "Designed a triage mechanism for difficult repairs plus tool/parts 5S zoning: 2 hours saved per difficult unit, monthly overtime cost down from ¥50–60K to ¥20–30K (~¥360K annualized savings)."
+        ),
+        work: [
+          t("基于产能长期无法匹配订单量、月加班成本 5–6 万元的现状，定位疑难件占用工程师半天以上与工具、配件寻找耗时两类瓶颈。", "Diagnosed two bottlenecks behind ¥50–60K monthly overtime: difficult units consuming half a day or more and time lost locating tools and parts."),
+          t("设计疑难件限时研判、超时转专人或集中时段攻坚的分流机制，使其余人员按正常节奏排产。", "Designed time-boxed triage with escalation to specialists or focused sessions, protecting the normal production cadence."),
+          t("同步推动工具定置管理和仓库配件分区编码，压缩物料查找时间。", "Introduced fixed tool locations and zoned, coded parts storage to reduce search time.")
+        ],
+        impact: [
+          t("疑难件平均处理时间缩短 2 小时/件，交付节奏恢复稳定，减少单件疑难造成的批量延期。", "Cut difficult-unit handling by two hours on average and stabilized delivery cadence."),
+          t("月加班成本由 5–6 万元降至 2–3 万元，年化节约约 36 万元。", "Reduced monthly overtime from ¥50–60K to ¥20–30K, saving ~¥360K annually.")
+        ]
+      },
+      {
+        period: "2024.10 — 2025.03",
+        role: t("项目主导人", "Project Owner"),
+        title: t("核心配件自产化", "In-house Production of Core Parts"),
+        summary: t(
+          "主导「外购 vs 自产」决策分析与专用设备调研选型，推动两款关键配件实现全自产：单件生产成本降低 70%–80%，综合成本下降约 60%，订单交付周期缩短 50% 以上。",
+          "Led the make-vs-buy analysis and equipment selection to bring two key parts fully in-house: unit cost down 70–80%, total cost down ~60%, delivery lead time down 50%+."
+        ),
+        work: [
+          t("针对两款关键配件长期依赖外部供应商、交期长且质量不稳定的问题，主导外购 vs 自产决策分析。", "Led a make-vs-buy analysis for two critical parts constrained by long supplier lead times and unstable quality."),
+          t("建立设备一次性投入与单件生产成本模型，完成专用生产设备调研选型，并参与打样验证与质量对比。", "Built a capex-versus-unit-cost model, selected dedicated equipment, and participated in prototyping and quality comparison."),
+          t("协调生产与维修团队推动两款配件实现全自产。", "Coordinated production and repair teams to bring both parts fully in-house.")
+        ],
+        impact: [
+          t("单件生产成本降低 70%–80%，计入设备投入后综合成本仍下降约 60%。", "Reduced unit production cost by 70–80% and total cost by ~60% after equipment investment."),
+          t("相关订单交付周期缩短 50% 以上，减少外部供应等待与返修。", "Shortened related order lead times by 50%+ while reducing supplier waiting and rework."),
+          t("配件质量稳定性提升。", "Improved part quality consistency.")
+        ]
+      }
+    ];
+    const demo1 = {
+      meta: t("交互 Demo · 占位", "Interactive Demo · Placeholder"),
+      title: t("〔占位〕Demo 名称", "[Placeholder] Demo Name"),
+      summary: t("在这里放你的自制 demo，配一句话说明它演示了什么。", "Drop your own demo here with one line on what it shows.")
+    };
+    const demo2 = {
+      meta: t("交互 Demo · 占位", "Interactive Demo · Placeholder"),
+      title: t("〔占位〕Demo 名称", "[Placeholder] Demo Name"),
+      summary: t("在这里放你的自制 demo，配一句话说明它演示了什么。", "Drop your own demo here with one line on what it shows.")
+    };
+
+    const zh = t("知乎", "Zhihu");
+    const wx = t("公众号", "WeChat");
+    const articleItems = [
+      { title: "为什么我更建议优先选择便宜 AI，而不是默认使用最强模型？", platform: zh, date: "2026.07", externalUrl: "https://zhuanlan.zhihu.com/p/2055421767922013042" },
+      { title: "我们越依赖的 AI 工具，越有可能被控制", platform: zh, date: "2026.07", externalUrl: "https://zhuanlan.zhihu.com/p/2055061379158111398" },
+      { title: "小微入局，微信生态任务调度新变革", platform: zh, date: "2026.06", externalUrl: "https://zhuanlan.zhihu.com/p/2054709830208824133" },
+      { title: "AI 用几小时攻破了国家机密系统，然后被关掉了", platform: zh, date: "2026.06", externalUrl: "https://zhuanlan.zhihu.com/p/2054365536688067456" },
+      { title: "能帮你找漏洞的 AI，也能帮别人利用漏洞", platform: wx, date: "2026.06", externalUrl: "https://mp.weixin.qq.com/s/KKPCjPkNdAtQtKyJ-9TViA" },
+      { title: "你以为 AI 在帮你思考，但你正在丧失思考的能力", platform: zh, date: "2026.05", externalUrl: "https://zhuanlan.zhihu.com/p/2053924204584744600" },
+      { title: "你以为 AI 在帮你思考，但你正在丧失思考的能力", platform: wx, date: "2026.05", externalUrl: "https://mp.weixin.qq.com/s/enRiJt55LZ_aZSd_ZMA6FQ" },
+      { title: "AI 的「注意力」也会涣散？一个心理学实验揭开了大模型的结构性短板", platform: zh, date: "2026.05", externalUrl: "https://zhuanlan.zhihu.com/p/2053508509988345838" },
+      { title: "AI 不是因为你想要才变强的——「从聊天到做事」背后真正的推手", platform: zh, date: "2026.05", externalUrl: "https://zhuanlan.zhihu.com/p/2053237578904630132" },
+      { title: "所有人都在说 AI 能「做事」了，但几乎所有人都搞反了原因", platform: wx, date: "2026.05", externalUrl: "https://mp.weixin.qq.com/s/3tabWQ2Q_Z7fkKETw-AQNw" },
+      { title: "AI 最大的风险，可能不是它太聪明，而是我们越来越不愿意自己思考", platform: wx, date: "2026.04", externalUrl: "https://mp.weixin.qq.com/s/mTv5gq6J6S4va7CuBOpMhg" },
+      { title: "你不是懂了，你只是看过", platform: zh, date: "2026.04", externalUrl: "https://zhuanlan.zhihu.com/p/2051838714469414842" }
+    ];
+
+    const styledMessages = messages.map((m) => ({
+      content: m.content,
+      justify: m.role === "user" ? "flex-end" : "flex-start",
+      radius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+      bg: m.role === "user" ? accent : "rgba(26,26,28,0.05)",
+      color: m.role === "user" ? "#ffffff" : "rgba(26,26,28,0.8)",
+      shadow: m.role === "user" ? "0 4px 12px rgba(26,26,28,0.18)" : "none"
+    }));
+
+    const suggestionTexts = [
+      t("一分钟了解他", "One-minute intro"),
+      t("为什么值得面试？", "Why interview him?"),
+      t("介绍一个最成功的项目", "His most successful project"),
+      t("介绍一个失败项目", "A failed project"),
+      t("AI 产品经理最大的优势是什么？", "His biggest strength as an AI PM?"),
+      t("如果让你负责 Agent 产品，你会怎么做？", "How would he run an Agent product?"),
+      t("你怎么看 RAG？", "His take on RAG?"),
+      t("最近研究什么？", "What is he researching now?"),
+      t("职业履历", "Career"),
+      t("AI 项目案例", "AI projects"),
+      t("产品 Demo", "Product demos"),
+      t("文章列表", "Articles"),
+      t("联系方式", "Contact")
+    ];
+
+    return {
+      tNavExperience: t("职业履历", "Career"),
+      tNavProjects: t("AI 项目案例", "AI Projects"),
+      tNavDemos: t("产品 Demo", "Product Demos"),
+      tNavArticles: t("AI 思考", "AI Thoughts"),
+      tNavContact: t("联系我", "Contact"),
+      tContactEyebrow: t("保持联系", "Stay in touch"),
+      tContactTitle: t("联系我", "Contact me"),
+      tContactIntro: t("如果你对我的项目、文章或合作机会感兴趣，欢迎通过下面任一方式联系。", "For projects, writing, or collaboration opportunities, reach me through any channel below."),
+      tContactHint: t("点击联系方式即可复制", "Tap a contact to copy"),
+      tCopyQuestion: t("是否复制？", "Copy this contact?"),
+      tCancel: t("取消", "Cancel"),
+      tResponsibilities: t("职责与协作", "Responsibilities & collaboration"),
+      tKeyResults: t("关键成果", "Key results"),
+      tProjectWork: t("方法与推进", "Approach & execution"),
+      tProjectImpact: t("结果与影响", "Outcomes & impact"),
+      tLangLabel: locale === "zh" ? "中文" : "English",
+      tZhihu: t("知乎", "Zhihu"),
+      hasHeroVideo: !!(this.props.heroVideoUrl && this.props.heroVideoUrl.trim()),
+      noHeroVideo: !(this.props.heroVideoUrl && this.props.heroVideoUrl.trim()),
+      heroVideoUrl: this.props.heroVideoUrl ?? "",
+      tHeroEyebrow: t("一名以器载道的 AI 产品经理", "An AI product manager — craft as a vessel for principle"),
+      tHeroIntro: t("谨慎看待技术，理性判断价值，持续提升自己。我相信 AI 的意义不在于替代判断，而在于放大真正清晰的问题。", "Approach technology with caution, judge value rationally, and keep improving. I believe AI's purpose is not to replace judgment, but to amplify truly clear questions."),
+
+      experiences,
+      projectItems,
+      demo1,
+      demo2,
+      articleItems,
+      contactItems,
+      copyDialogVisible: !!copyItem,
+      copyDialogLabel: copyItem?.label ?? "",
+      copyDialogValue: copyItem?.value ?? "",
+      copyButtonLabel: copyDone ? t("已复制", "Copied") : t("复制", "Copy"),
+      closeCopyDialog: () => this.closeCopyDialog(),
+      confirmCopy: () => this.confirmCopy(),
+
+      tAgentTitle: t("问我任何问题", "Ask me anything"),
+      tThinking: t("思考中…", "Thinking…"),
+      tChatPlaceholder: t("询问项目、经历、文章…", "Ask about projects, experience, articles…"),
+
+      petVisible: !petMinimized && (this.props.showPet ?? true),
+      petMinimized: petMinimized && (this.props.showPet ?? true),
+      petLeft: petPos ? petPos.x + "px" : "calc(100vw - 124px)",
+      petTop: petPos ? petPos.y + "px" : "calc(100vh - 158px)",
+      petCursor: this.state.dragging ? "grabbing" : "grab",
+      petImage: this.state.dragging || petAction === "drag"
+        ? "media/agent-pet/actions/drag.webp"
+        : petAction === "idle"
+          ? "media/agent-pet/dragon-cutout.png"
+          : `media/agent-pet/actions/${petAction}.webp`,
+      bubbleVisible: !chatOpen && !this.state.dragging,
+      tBubble: t("你可以询问我关于张若磐的信息。", "You can ask me about Zhangruopan."),
+      petAnim: this.state.dragging
+        ? "pet-drag-swing 0.6s ease-in-out infinite"
+        : "pet-bob 2.8s ease-in-out infinite, pet-wiggle 7s ease-in-out infinite",
+      shadowAnim: this.state.dragging ? "none" : "pet-shadow 2.8s ease-in-out infinite",
+      panelLeft: panelPos.left + "px",
+      panelTop: panelPos.top + "px",
+      onPetDown: (e) => this.handlePetDown(e),
+      stopPress: (e) => e.stopPropagation(),
+      chatOpen,
+      chatInput,
+      chatLoading,
+      messages: styledMessages,
+      showSuggestions: true,
+      suggestions: suggestionTexts.map((label) => ({
+        label,
+        onClick: () => this.sendMessage(label)
+      })),
+
+      toggleLocale: () => this.setState((s) => ({ locale: s.locale === "zh" ? "en" : "zh" })),
+      openChat: () => this._openChat(),
+      closeChat: () => this.setState({ chatOpen: false }),
+      minimizePet: () => this.setState({ petMinimized: true, chatOpen: false }),
+      restorePet: () => this.setState({ petMinimized: false }),
+      onChatInput: (e) => this.setState({ chatInput: e.target.value }),
+      onChatSubmit: (e) => {
+        e.preventDefault();
+        this.sendMessage(this.state.chatInput);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

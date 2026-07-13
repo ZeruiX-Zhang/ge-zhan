@@ -1,0 +1,8 @@
+.env
+.env.local
+.DS_Store
+.thumbnail
+.vercel
+.firecrawl
+media/agent-pet/chroma/
+media/agent-pet/actions/*.png
