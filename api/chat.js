@@ -1,6 +1,10 @@
 const knowledge = require("../knowledge/knowledge.json");
 
 const rateBuckets = new Map();
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT = 12;
+const MAX_RATE_BUCKETS = 5_000;
+const UPSTREAM_TIMEOUT_MS = 24_000;
 const STOP_WORDS = new Set(["什么", "一个", "这个", "那个", "怎么", "如何", "为什么", "可以", "是否", "以及", "关于", "他的", "张若磐", "please", "about", "what", "how", "the", "and"]);
 
 function json(res, status, payload) {
@@ -10,17 +14,39 @@ function json(res, status, payload) {
 }
 
 function clientKey(req) {
-  return String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+  return String(req.headers["x-vercel-forwarded-for"] || req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown")
+    .split(",")[0].trim().slice(0, 128);
+}
+
+function cleanupRateBuckets(now) {
+  for (const [key, bucket] of rateBuckets) {
+    if (!bucket.length || now - bucket[bucket.length - 1] >= RATE_WINDOW_MS) rateBuckets.delete(key);
+  }
+  while (rateBuckets.size > MAX_RATE_BUCKETS) rateBuckets.delete(rateBuckets.keys().next().value);
 }
 
 function withinRateLimit(req) {
   const key = clientKey(req);
   const now = Date.now();
-  const bucket = (rateBuckets.get(key) || []).filter((time) => now - time < 60_000);
-  if (bucket.length >= 12) return false;
+  if (rateBuckets.size >= MAX_RATE_BUCKETS) cleanupRateBuckets(now);
+  const bucket = (rateBuckets.get(key) || []).filter((time) => now - time < RATE_WINDOW_MS);
+  if (bucket.length >= RATE_LIMIT) return false;
   bucket.push(now);
+  rateBuckets.delete(key);
   rateBuckets.set(key, bucket);
   return true;
+}
+
+function isSameOrigin(req) {
+  const origin = String(req.headers.origin || "");
+  const host = String(req.headers.host || "");
+  if (!origin || origin === "null" || !host) return false;
+  try {
+    const parsed = new URL(origin);
+    return ["http:", "https:"].includes(parsed.protocol) && parsed.host === host;
+  } catch {
+    return false;
+  }
 }
 
 function tokens(value) {
@@ -76,16 +102,19 @@ function parseBody(req) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return json(res, 405, { error: "Method not allowed" });
+  }
+  if (!isSameOrigin(req)) return json(res, 403, { error: "Origin not allowed" });
+  const contentType = String(req.headers["content-type"] || "").split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "application/json") return json(res, 415, { error: "Content-Type must be application/json" });
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (Number.isFinite(contentLength) && contentLength > 30_000) return json(res, 413, { error: "Payload too large" });
   if (!process.env.DEEPSEEK_API_KEY) return json(res, 503, { error: "DeepSeek API 尚未配置" });
-  if (!withinRateLimit(req)) return json(res, 429, { error: "提问过于频繁，请稍后再试" });
-
-  const origin = req.headers.origin;
-  const host = req.headers.host;
-  if (origin && origin !== "null") {
-    try {
-      if (new URL(origin).host !== host) return json(res, 403, { error: "Origin not allowed" });
-    } catch { return json(res, 403, { error: "Origin not allowed" }); }
+  if (!withinRateLimit(req)) {
+    res.setHeader("Retry-After", "60");
+    return json(res, 429, { error: "提问过于频繁，请稍后再试" });
   }
 
   let body;
@@ -115,6 +144,8 @@ module.exports = async function handler(req, res) {
   ];
 
   let upstream;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
     upstream = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
@@ -122,6 +153,7 @@ module.exports = async function handler(req, res) {
         "Authorization": `Bearer ${process.env.DEEPSEEK_API_KEY}`,
         "Content-Type": "application/json"
       },
+      signal: controller.signal,
       body: JSON.stringify({
         model: process.env.DEEPSEEK_MODEL || "deepseek-v4-flash",
         messages,
@@ -131,11 +163,15 @@ module.exports = async function handler(req, res) {
         stream: true
       })
     });
-  } catch {
-    return json(res, 502, { error: "暂时无法连接 DeepSeek" });
+  } catch (error) {
+    clearTimeout(timeout);
+    return json(res, controller.signal.aborted ? 504 : 502, {
+      error: controller.signal.aborted ? "DeepSeek 响应超时" : "暂时无法连接 DeepSeek"
+    });
   }
 
   if (!upstream.ok || !upstream.body) {
+    clearTimeout(timeout);
     const detail = await upstream.text().catch(() => "");
     console.error("DeepSeek error", upstream.status, detail.slice(0, 500));
     return json(res, 502, { error: "DeepSeek 暂时无法回答" });
@@ -168,5 +204,6 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     console.error("Stream interrupted", error);
   }
+  clearTimeout(timeout);
   res.end();
 };

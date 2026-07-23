@@ -3,6 +3,7 @@
 .DS_Store
 .thumbnail
 .vercel
+node_modules/
 .firecrawl
 media/agent-pet/chroma/
 media/agent-pet/actions/*.png
