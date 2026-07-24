@@ -88,26 +88,52 @@
   .motion-ready .motion-reveal { opacity:0; transform:translateY(24px); transition:opacity 680ms cubic-bezier(.2,.72,.2,1), transform 760ms cubic-bezier(.16,1,.3,1); transition-delay:var(--reveal-delay,0ms); }
   .motion-ready .motion-reveal.is-visible { opacity:1; transform:none; }
   .motion-ready .motion-rule.is-visible { transform:scaleX(1); }
+  /* The float and the wiggle deliberately animate different properties.
+     Two animations both writing `transform` do not compose — the later one in
+     the animation list wins outright — which previously cancelled the float and
+     left the pet frozen between wiggles. `translate` and `rotate` are
+     standalone properties, so the browser runs both simultaneously. */
   @keyframes pet-bob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    30% { transform: translateY(-8px) rotate(-2.5deg); }
-    60% { transform: translateY(-3px) rotate(2deg); }
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -7px; }
   }
   @keyframes pet-shadow {
-    0%, 100% { transform: scaleX(1); opacity: 1; }
-    30% { transform: scaleX(0.82); opacity: 0.6; }
-    60% { transform: scaleX(0.92); opacity: 0.8; }
+    0%, 100% { transform: scaleX(1); opacity: 0.92; }
+    50% { transform: scaleX(0.86); opacity: 0.58; }
   }
+  /* Idles flat for most of the cycle, then a single damped shake that settles
+     back to rest — a decaying oscillation reads as alive, a sharp one reads as
+     a glitch. */
   @keyframes pet-wiggle {
-    0%, 78%, 100% { transform: rotate(0deg) translateY(0); }
-    82% { transform: rotate(-5deg) translateY(-4px); }
-    86% { transform: rotate(4deg) translateY(-6px); }
-    90% { transform: rotate(-3deg) translateY(-3px); }
-    94% { transform: rotate(2deg) translateY(-1px); }
+    0%, 72%, 100% { rotate: 0deg; }
+    78% { rotate: -3.2deg; }
+    84% { rotate: 2.2deg; }
+    89% { rotate: -1.3deg; }
+    94% { rotate: 0.5deg; }
   }
   @keyframes pet-drag-swing {
-    0%, 100% { transform: rotate(-6deg); }
-    50% { transform: rotate(6deg); }
+    0%, 100% { rotate: -5deg; }
+    50% { rotate: 5deg; }
+  }
+  /* Shared wrapper for the live sprite and the cross-fade ghost. Carrying the
+     ambient animation here keeps the two images exactly superimposed while one
+     fades into the other. */
+  .pet-sprite-stack { position:absolute; inset:0; transform-origin:50% 90%; }
+  [data-pet-image], [data-pet-ghost] {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+    pointer-events:none; transform-origin:50% 90%;
+    filter:drop-shadow(0 12px 20px rgba(60,80,180,0.28));
+  }
+  /* The live sprite is permanently opaque; only the ghost above it is faded.
+     A cross-fade that relied on fading the live sprite *in* would leave the pet
+     invisible whenever the transition never runs — a backgrounded tab pauses
+     transitions indefinitely. Fading the outgoing frame out instead degrades to
+     a plain cut in that case, which is harmless. */
+  [data-pet-image] { opacity:1; }
+  [data-pet-ghost] { opacity:0; }
+  @media (prefers-reduced-motion: reduce) {
+    .pet-sprite-stack { animation: none !important; }
+    [data-pet-image], [data-pet-ghost] { transition: none !important; }
   }
   .resume-entry { position:relative; }
   .resume-entry::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:rgba(26,26,28,0.07); transform:scaleX(0); transform-origin:left center; transition:transform 850ms cubic-bezier(.16,1,.3,1) 120ms; }
@@ -592,7 +618,10 @@
       </sc-if>
       <button id="agent-pet-button" type="button" class="pet-open-button" onPointerDown="{{ onPetDown }}" onClick="{{ onPetActivate }}" onKeyDown="{{ onPetKeyDown }}" aria-label="{{ tOpenAgent }}" style="cursor:{{ petCursor }}">
         <span style="position:absolute; left:16px; right:16px; bottom:-2px; height:12px; border-radius:9999px; background:rgba(26,26,28,0.16); filter:blur(6px); animation:{{ shadowAnim }}"></span>
-        <img data-pet-image="" alt="" draggable="{{ false }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; filter:drop-shadow(0 12px 20px rgba(60,80,180,0.28)); transform-origin:50% 90%; animation:{{ petAnim }}; transition:transform 200ms, opacity 180ms">
+        <span class="pet-sprite-stack" style="animation:{{ petAnim }}">
+          <img data-pet-image="" alt="" draggable="{{ false }}">
+          <img data-pet-ghost="" alt="" aria-hidden="true" draggable="{{ false }}">
+        </span>
       </button>
       <button type="button" onClick="{{ minimizePet }}" onPointerDown="{{ stopPress }}" aria-label="{{ tMinimizeAgent }}" style="position:absolute; right:-6px; top:-4px; display:flex; height:22px; width:22px; align-items:center; justify-content:center; border:1px solid rgba(26,26,28,0.1); cursor:pointer; border-radius:9999px; background:rgba(255,255,255,0.92); color:rgba(26,26,28,0.68); backdrop-filter:blur(4px); font-size:12px; line-height:1; opacity:0.75" style-hover="opacity:1; color:#1a1a1c">−</button>
     </div>
@@ -822,16 +851,50 @@ class Component extends DCLogic {
     setContent('meta[name="twitter:description"]', description);
   }
 
-  currentPetImage() {
-    if (this.state.dragging || this.state.petAction === "drag") return "media/agent-pet/actions/drag.webp";
-    if (this.state.petAction === "idle") return "media/agent-pet/dragon-cutout.png";
-    return `media/agent-pet/actions/${this.state.petAction}.webp`;
+  // Returns both the sprite and the scale it needs to render at a consistent
+  // size. The idle sprite is a tight cutout (166x246) while every action sprite
+  // sits on a 1254x1254 canvas, so under object-fit:contain the idle dragon
+  // came out ~1.35x larger and popped on every return to idle.
+  currentPetSprite() {
+    if (this.state.dragging || this.state.petAction === "drag") {
+      return { src: "media/agent-pet/actions/drag.webp", scale: "1" };
+    }
+    if (this.state.petAction === "idle") {
+      return { src: "media/agent-pet/dragon-cutout.png", scale: "0.74" };
+    }
+    return { src: `media/agent-pet/actions/${this.state.petAction}.webp`, scale: "1" };
+  }
+
+  // Swapping an <img> src repaints in a single frame — CSS transitions cannot
+  // interpolate image data, only property values — so the outgoing frame is
+  // lifted onto the ghost layer above and dissolved away, revealing the new
+  // sprite already in place underneath.
+  crossFadePet(petImage, ghost, next) {
+    const previous = petImage.getAttribute("src");
+    const previousScale = petImage.style.scale || "1";
+
+    // The live sprite is never faded, only swapped: see the [data-pet-image]
+    // rule for why its opacity must not depend on a transition completing.
+    petImage.setAttribute("src", next.src);
+    petImage.style.scale = next.scale;
+
+    if (!ghost || !previous) return;
+    ghost.setAttribute("src", previous);
+    ghost.style.scale = previousScale;
+    ghost.style.transition = "none";
+    ghost.style.opacity = "1";
+    void ghost.offsetWidth; // flush the reset so the fade-out actually animates
+    ghost.style.transition = "opacity 300ms cubic-bezier(.4,0,.2,1)";
+    ghost.style.opacity = "0";
   }
 
   syncDynamicMedia() {
     const petImage = document.querySelector("[data-pet-image]");
-    const petSrc = this.currentPetImage();
-    if (petImage && petImage.getAttribute("src") !== petSrc) petImage.setAttribute("src", petSrc);
+    const petGhost = document.querySelector("[data-pet-ghost]");
+    const petSprite = this.currentPetSprite();
+    if (petImage && petImage.getAttribute("src") !== petSprite.src) {
+      this.crossFadePet(petImage, petGhost, petSprite);
+    }
     const heroVideo = document.querySelector("[data-hero-video]");
     const heroSrc = String(this.props.heroVideoUrl || "").trim();
     if (heroVideo && heroSrc && heroVideo.getAttribute("src") !== heroSrc) heroVideo.setAttribute("src", heroSrc);
@@ -1734,10 +1797,13 @@ class Component extends DCLogic {
       petCursor: this.state.dragging ? "grabbing" : "grab",
       bubbleVisible: !chatOpen && !this.state.dragging,
       tBubble: t("你可以询问我关于张若磐的信息。", "You can ask me about Zhangruopan."),
+      // Float and shadow share one period so the shadow tightens exactly as the
+      // pet rises. The wiggle runs on a deliberately non-multiple period, so the
+      // two never lock into a visible repeating pattern.
       petAnim: this.state.dragging
-        ? "pet-drag-swing 0.6s ease-in-out infinite"
-        : "pet-bob 2.8s ease-in-out infinite, pet-wiggle 7s ease-in-out infinite",
-      shadowAnim: this.state.dragging ? "none" : "pet-shadow 2.8s ease-in-out infinite",
+        ? "pet-drag-swing 0.9s ease-in-out infinite"
+        : "pet-bob 3.6s ease-in-out infinite, pet-wiggle 8.5s ease-in-out infinite",
+      shadowAnim: this.state.dragging ? "none" : "pet-shadow 3.6s ease-in-out infinite",
       panelLeft: panelPos.left + "px",
       panelTop: panelPos.top + "px",
       onPetDown: (e) => this.handlePetDown(e),
