@@ -75,12 +75,30 @@ test("switching action sprites cross-fades instead of swapping instantly", () =>
   assert.match(source, /petImage\.setAttribute\("src", next\.src\)/);
 });
 
-test("idle sprite is scaled to match the action sprites' on-screen size", () => {
-  // dragon-cutout.png is tightly cropped (166x246) while the action sprites sit
-  // on a 1254x1254 canvas, so under object-fit:contain the idle dragon rendered
-  // ~1.35x larger and visibly popped on every return to idle.
+test("all seven sprites share one canvas, so no per-state scale patch remains", () => {
+  // scripts/build-pet-sprites.mjs places every pose on the same 512² canvas at
+  // a fixed height — that is what the old scale:0.74 patch compensated for.
+  // The patch must be gone, not merely unused.
   assert.match(source, /currentPetSprite\(\)/);
-  assert.match(source, /scale: "0\.74"/);
+  assert.doesNotMatch(source, /scale: "0\.74"/);
+  assert.doesNotMatch(source, /dragon-cutout/);
+});
+
+test("every pet action maps to a built sprite file", () => {
+  const dir = path.join(root, "media/agent-pet/actions");
+  for (const name of ["idle", "wave", "think", "talk", "celebrate", "sleep", "drag"]) {
+    assert.equal(fs.existsSync(path.join(dir, `${name}.png`)), true, `${name}.png missing`);
+  }
+  // Every action must be preloaded, idle included — it is a real sprite now.
+  assert.match(source, /petAssets\(\)[\s\S]{0,180}"idle"[\s\S]{0,120}"drag"/);
+});
+
+test("pet aura carries the site's gem palette per action", () => {
+  // The pet should read as part of the same light system as the cards.
+  assert.match(source, /\.pet-aura/);
+  assert.match(source, /--pet-glow/);
+  assert.match(source, /petGlow/);
+  assert.match(source, /think:\s*"var\(--lx-amethyst\)"/);
 });
 
 test("prefers-reduced-motion disables the pet's ambient animation", () => {

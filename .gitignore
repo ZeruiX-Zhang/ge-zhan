@@ -6,5 +6,8 @@
 node_modules/
 .firecrawl
 media/agent-pet/chroma/
-media/agent-pet/actions/*.png
+# actions/*.png are the sprites the site serves — they must be committed.
+# The green-screen renders they are built from are large and not needed at
+# runtime, so only the sources stay out of git.
+media/agent-pet/source/
 .env*

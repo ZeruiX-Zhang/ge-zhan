@@ -130,6 +130,11 @@
      ambient animation here keeps the two images exactly superimposed while one
      fades into the other. */
   .pet-sprite-stack { position:absolute; inset:0; transform-origin:50% 90%; }
+  /* Aura: a soft gem-coloured pool of light under the dragon, so it reads as
+     part of the same light system as the cards. Colour follows the action. */
+  .pet-aura { position:absolute; left:50%; bottom:6%; width:118%; height:46%; transform:translateX(-50%); pointer-events:none; z-index:0; opacity:.5; background:radial-gradient(ellipse at 50% 72%,color-mix(in srgb,var(--pet-glow,var(--lx-sapphire)) 34%,transparent),transparent 68%); filter:blur(9px); mix-blend-mode:screen; transition:opacity 420ms ease,background 520ms ease; animation:pet-aura-breathe 3.6s ease-in-out infinite; }
+  .pet-open-button:hover .pet-aura { opacity:.85; }
+  @keyframes pet-aura-breathe { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.09); } }
   [data-pet-image], [data-pet-ghost] {
     position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
     pointer-events:none; transform-origin:50% 90%;
@@ -145,6 +150,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pet-sprite-stack { animation: none !important; }
     [data-pet-image], [data-pet-ghost] { transition: none !important; }
+    .pet-aura { animation: none !important; }
   }
   .resume-entry { position:relative; }
   .resume-entry::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:rgba(26,26,28,0.07); transform:scaleX(0); transform-origin:left center; transition:transform 850ms cubic-bezier(.16,1,.3,1) 120ms; }
@@ -646,6 +652,7 @@
         <div style="position:absolute; right:76px; bottom:118px; width:max-content; max-width:210px; border-radius:14px 14px 4px 14px; background:#fff; border:1px solid rgba(26,26,28,0.08); box-shadow:0 10px 26px rgba(26,26,28,0.12); padding:9px 13px; font-size:13px; line-height:1.55; color:rgba(26,26,28,0.78); pointer-events:none">{{ tBubble }}</div>
       </sc-if>
       <button id="agent-pet-button" type="button" class="pet-open-button" onPointerDown="{{ onPetDown }}" onClick="{{ onPetActivate }}" onKeyDown="{{ onPetKeyDown }}" aria-label="{{ tOpenAgent }}" style="cursor:{{ petCursor }}">
+        <span class="pet-aura" aria-hidden="true" style="--pet-glow:{{ petGlow }}"></span>
         <span style="position:absolute; left:16px; right:16px; bottom:-2px; height:12px; border-radius:9999px; background:rgba(26,26,28,0.16); filter:blur(6px); animation:{{ shadowAnim }}"></span>
         <span class="pet-sprite-stack" style="animation:{{ petAnim }}">
           <img data-pet-image="" alt="" draggable="{{ false }}">
@@ -658,7 +665,7 @@
 
   <sc-if value="{{ petMinimized }}" hint-placeholder-val="{{ false }}">
     <button type="button" onClick="{{ restorePet }}" aria-label="{{ tRestoreAgent }}" style="position:fixed; bottom:20px; right:20px; z-index:70; display:flex; height:46px; width:46px; align-items:center; justify-content:center; border:1px solid rgba(26,26,28,0.08); cursor:pointer; border-radius:9999px; background:#fff; padding:4px; overflow:hidden; box-shadow:0 14px 34px rgba(80,100,200,0.22)">
-      <img src="media/agent-pet/dragon-cutout.png" alt="" style="width:100%; height:100%; object-fit:cover; object-position:50% 8%; border-radius:9999px">
+      <img src="media/agent-pet/actions/idle.png" alt="" style="width:100%; height:100%; object-fit:cover; object-position:50% 16%; border-radius:9999px">
     </button>
   </sc-if>
 
@@ -810,8 +817,8 @@ class Component extends DCLogic {
   }
 
   petAssets() {
-    return ["wave", "think", "talk", "celebrate", "sleep", "drag"]
-      .map((name) => `media/agent-pet/actions/${name}.webp`);
+    return ["idle", "wave", "think", "talk", "celebrate", "sleep", "drag"]
+      .map((name) => `media/agent-pet/actions/${name}.png`);
   }
 
   setPetAction(action, duration) {
@@ -880,18 +887,30 @@ class Component extends DCLogic {
     setContent('meta[name="twitter:description"]', description);
   }
 
-  // Returns both the sprite and the scale it needs to render at a consistent
-  // size. The idle sprite is a tight cutout (166x246) while every action sprite
-  // sits on a 1254x1254 canvas, so under object-fit:contain the idle dragon
-  // came out ~1.35x larger and popped on every return to idle.
+  // All seven sprites are built onto one 512² canvas at a fixed height
+  // (scripts/build-pet-sprites.mjs), so every state renders at the same size
+  // and no per-state scale correction is needed.
   currentPetSprite() {
-    if (this.state.dragging || this.state.petAction === "drag") {
-      return { src: "media/agent-pet/actions/drag.webp", scale: "1" };
-    }
-    if (this.state.petAction === "idle") {
-      return { src: "media/agent-pet/dragon-cutout.png", scale: "0.74" };
-    }
-    return { src: `media/agent-pet/actions/${this.state.petAction}.webp`, scale: "1" };
+    const action = (this.state.dragging || this.state.petAction === "drag")
+      ? "drag"
+      : this.state.petAction;
+    return { src: `media/agent-pet/actions/${action}.png`, scale: "1" };
+  }
+
+  // The aura colour ties the pet into the site's gem light system: it glows
+  // with the same token the matching section uses.
+  currentPetGlow() {
+    const byAction = {
+      idle: "var(--lx-sapphire)",
+      wave: "var(--lx-sapphire)",
+      think: "var(--lx-amethyst)",
+      talk: "var(--lx-sapphire)",
+      celebrate: "var(--lx-jade)",
+      sleep: "var(--lx-amethyst)",
+      drag: "var(--lx-glacier)"
+    };
+    if (this.state.dragging) return byAction.drag;
+    return byAction[this.state.petAction] || byAction.idle;
   }
 
   // Swapping an <img> src repaints in a single frame — CSS transitions cannot
@@ -1824,6 +1843,7 @@ class Component extends DCLogic {
       petLeft: petPos ? petPos.x + "px" : "calc(100vw - 124px)",
       petTop: petPos ? petPos.y + "px" : "calc(100vh - 158px)",
       petCursor: this.state.dragging ? "grabbing" : "grab",
+      petGlow: this.currentPetGlow(),
       bubbleVisible: !chatOpen && !this.state.dragging,
       tBubble: t("你可以询问我关于张若磐的信息。", "You can ask me about Zhangruopan."),
       // Float and shadow share one period so the shadow tightens exactly as the
