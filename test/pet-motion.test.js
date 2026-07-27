@@ -93,6 +93,22 @@ test("every pet action maps to a built sprite file", () => {
   assert.match(source, /petAssets\(\)[\s\S]{0,180}"idle"[\s\S]{0,120}"drag"/);
 });
 
+test("pet chrome is dark-themed, not leftover light-theme surfaces", () => {
+  // The bubble and the minimise/restore buttons were opaque white with dark
+  // text — light-theme leftovers that clashed with the near-black page.
+  // Scope to the pet markup only — the chat panel below it is a separate
+  // surface that still awaits its own dark treatment.
+  const petBlock = source.slice(source.indexOf("AGENT PET"), source.indexOf("AGENT CHAT PANEL"));
+  assert.doesNotMatch(petBlock, /background:#fff\b/);
+  assert.doesNotMatch(petBlock, /background:rgba\(255,255,255,0\.92\)/);
+  // They must instead use the shared dark glass surface.
+  assert.match(source, /\.pet-bubble \{/);
+  assert.match(source, /\.pet-chip \{/);
+  const bubble = source.match(/\.pet-bubble \{([^}]*)\}/)[1];
+  assert.match(bubble, /backdrop-filter:blur/);
+  assert.match(bubble, /--lx-sapphire/);
+});
+
 test("pet aura carries the site's gem palette per action", () => {
   // The pet should read as part of the same light system as the cards.
   assert.match(source, /\.pet-aura/);
