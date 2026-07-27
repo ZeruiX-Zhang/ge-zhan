@@ -1,3 +1,4 @@
 .firecrawl
 media/agent-pet/chroma
-media/agent-pet/actions/*.png
+media/agent-pet/source
+# actions/*.png are the sprites the site serves — they must ship.

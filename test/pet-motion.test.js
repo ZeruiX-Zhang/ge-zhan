@@ -93,6 +93,25 @@ test("every pet action maps to a built sprite file", () => {
   assert.match(source, /petAssets\(\)[\s\S]{0,180}"idle"[\s\S]{0,120}"drag"/);
 });
 
+test("every sprite the page requests actually ships to production", () => {
+  // The sprites moved from .webp to .png, but .vercelignore still excluded
+  // *.png under actions/ — so the deployed site 404'd on every pose while
+  // local dev looked fine. Deployability is part of "the asset exists".
+  const ignore = fs.readFileSync(path.join(root, ".vercelignore"), "utf8")
+    .split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+
+  const referenced = [...source.matchAll(/media\/agent-pet\/actions\/([a-z]+)\.(png|webp)/g)]
+    .map(m => ({ file: `media/agent-pet/actions/${m[1]}.${m[2]}`, ext: m[2] }));
+  assert.ok(referenced.length > 0, "no sprite references found");
+
+  for (const { file, ext } of referenced) {
+    assert.ok(fs.existsSync(path.join(root, file)), `${file} is missing on disk`);
+    // A bare `dir/*.ext` pattern would strip this file out of the deployment.
+    const blocked = ignore.some(p => p === `media/agent-pet/actions/*.${ext}` || p === file);
+    assert.equal(blocked, false, `.vercelignore excludes ${file} from deployment`);
+  }
+});
+
 test("pet chrome is dark-themed, not leftover light-theme surfaces", () => {
   // The bubble and the minimise/restore buttons were opaque white with dark
   // text — light-theme leftovers that clashed with the near-black page.
