@@ -48,7 +48,8 @@ test("portfolio uses the motion-inspired visual hierarchy", () => {
   assert.match(source, /class="hero-metrics"/);
   assert.match(source, /class="ambient-background"/);
   assert.match(source, /\.nav-section-link\.is-active \{ color:#0c0c0f !important/);
-  assert.match(source, /\.nav-section-link\[data-nav-target="projects"\] \{ --nav-accent:#ffab89/);
+  // 2026-07-27 起导航配色为冷调宝石光（spec: docs/specs/2026-07-27-light-trace-design.md）
+  assert.match(source, /\.nav-section-link\[data-nav-target="projects"\] \{ --nav-deep:var\(--lx-sapphire-deep\); --nav-accent:var\(--lx-sapphire\)/);
   assert.match(source, /onClick="\{\{ onNavProjects \}\}"/);
   assert.doesNotMatch(source, /nav-oval-breathe/);
   assert.match(source, /class="hero-impact-scene"/);
