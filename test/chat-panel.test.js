@@ -50,7 +50,7 @@ test("the input placeholder is legible on the dark ground", () => {
 });
 
 test("message bubbles read against the dark panel", () => {
-  const map = source.match(/const styledMessages = messages\.map\(\(m\) => \(\{([\s\S]*?)\}\)\);/);
+  const map = source.match(/const styledMessages = messages\.map\(\(m\) => \{([\s\S]*?)\n    \}\);/);
   assert.ok(map, "styledMessages mapping missing");
   const body = map[1];
   // The user bubble used the `accent` prop, whose default #1a1a1c is
@@ -59,6 +59,27 @@ test("message bubbles read against the dark panel", () => {
   assert.match(body, /color: m\.role === "user" \? "#0c0c0f"/);
   // The assistant bubble must be a light-on-dark surface.
   assert.match(body, /rgba\(244,241,234/);
+});
+
+test("agent answers can expose contextual source buttons", () => {
+  assert.match(panel, /class="chat-reference-list"/);
+  assert.match(panel, /class="chat-reference"/);
+  assert.match(source, /chatReferences\(question, answer\)/);
+  assert.match(source, /查看依据 · RAG 项目/);
+  assert.match(source, /openChatReference\(item\.target\)/);
+});
+
+test("local fallback answers do not announce offline mode", () => {
+  assert.doesNotMatch(source, /当前使用站内离线资料回答/);
+  assert.doesNotMatch(source, /Using the site's offline reference answer/);
+  assert.match(source, /const offlineReply = this\.agentReply\(trimmed\)/);
+});
+
+test("project source links have stable in-page targets", () => {
+  for (const anchor of ["project-docs", "project-rag", "project-warehouse"]) {
+    assert.match(source, new RegExp(`anchor: "${anchor}"`));
+  }
+  assert.match(source, /id="\{\{ project\.anchor \}\}"/);
 });
 
 test("the panel's edge highlight runs light-to-dark, matching the site's light logic", () => {

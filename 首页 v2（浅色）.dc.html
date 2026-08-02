@@ -140,6 +140,22 @@
     pointer-events:none; transform-origin:50% 90%;
     filter:drop-shadow(0 12px 20px rgba(60,80,180,0.28));
   }
+  /* A pose change is staged as a small body movement, not a flat dissolve.
+     The outgoing pose lifts and settles away while the incoming pose grows
+     gently from the shared foot line. Keeping the motion on nested image
+     layers lets the wrapper continue its ambient bob without conflicts. */
+  @keyframes pet-pose-enter {
+    0% { scale:.955; translate:0 4px; }
+    62% { scale:1.012; translate:0 -1px; }
+    100% { scale:1; translate:0 0; }
+  }
+  @keyframes pet-pose-leave {
+    0% { opacity:1; scale:1; translate:0 0; }
+    34% { opacity:.88; scale:1.008; translate:0 -1px; }
+    100% { opacity:0; scale:.965; translate:0 4px; }
+  }
+  [data-pet-image].pet-pose-enter { animation:pet-pose-enter 460ms cubic-bezier(.16,.82,.22,1) both; }
+  [data-pet-ghost].pet-pose-leave { animation:pet-pose-leave 460ms cubic-bezier(.2,.72,.2,1) both; }
   /* The live sprite is permanently opaque; only the ghost above it is faded.
      A cross-fade that relied on fading the live sprite *in* would leave the pet
      invisible whenever the transition never runs — a backgrounded tab pauses
@@ -149,7 +165,7 @@
   [data-pet-ghost] { opacity:0; }
   @media (prefers-reduced-motion: reduce) {
     .pet-sprite-stack { animation: none !important; }
-    [data-pet-image], [data-pet-ghost] { transition: none !important; }
+    [data-pet-image], [data-pet-ghost] { transition: none !important; animation:none !important; }
     .pet-aura { animation: none !important; }
   }
   .resume-entry { position:relative; }
@@ -199,6 +215,10 @@
   .chat-close { display:flex; height:30px; width:30px; align-items:center; justify-content:center; border:1px solid color-mix(in srgb,var(--lx-sapphire) 18%,transparent); cursor:pointer; border-radius:9999px; background:rgba(255,255,255,.05); color:rgba(244,241,234,.66); font-size:12px; transition:background 160ms ease,color 160ms ease,border-color 160ms ease; }
   .chat-close:hover { background:rgba(255,255,255,.1); color:#f4f1ea; border-color:color-mix(in srgb,var(--lx-sapphire) 45%,transparent); }
   .chat-thinking { margin:0; font-size:13px; color:rgba(244,241,234,.6); }
+  .chat-reference-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; padding-top:9px; border-top:1px solid rgba(244,241,234,.09); }
+  .chat-reference { display:inline-flex; align-items:center; gap:6px; border:1px solid color-mix(in srgb,var(--lx-sapphire) 28%,transparent); cursor:pointer; border-radius:9999px; background:color-mix(in srgb,var(--lx-sapphire) 9%,transparent); padding:5px 9px; color:rgba(244,241,234,.78); font-size:11.5px; line-height:1.2; transition:background 160ms ease,color 160ms ease,border-color 160ms ease,transform 160ms ease; }
+  .chat-reference:hover { background:color-mix(in srgb,var(--lx-sapphire) 18%,transparent); color:#f4f1ea; border-color:color-mix(in srgb,var(--lx-sapphire) 52%,transparent); transform:translateY(-1px); }
+  .chat-reference:focus-visible { outline:2px solid var(--lx-sapphire); outline-offset:2px; }
   .chat-suggestion { border:1px solid rgba(244,241,234,.13); cursor:pointer; border-radius:9999px; background:rgba(255,255,255,.045); padding:6px 13px; font-size:12.5px; color:rgba(244,241,234,.72); transition:background 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 200ms ease; }
   .chat-suggestion:hover { background:color-mix(in srgb,var(--lx-sapphire) 16%,transparent); color:#f4f1ea; border-color:color-mix(in srgb,var(--lx-sapphire) 55%,transparent); box-shadow:0 0 16px color-mix(in srgb,var(--lx-sapphire) 20%,transparent); }
   .chat-form { display:flex; align-items:center; gap:8px; margin:6px 12px 12px; border-radius:9999px; border:1px solid rgba(244,241,234,.12); background:rgba(255,255,255,.04); padding:6px 6px 6px 16px; }
@@ -580,7 +600,7 @@
     </div>
     <div class="project-grid">
       <sc-for list="{{ projectItems }}" as="project" hint-placeholder-count="4">
-        <details class="project-card motion-reveal treasure-surface" style="--card-accent:{{ project.accent }}">
+        <details id="{{ project.anchor }}" class="project-card motion-reveal treasure-surface" style="--card-accent:{{ project.accent }}; scroll-margin-top:96px">
           <summary class="project-summary">
             <div class="project-topline">
               <span>{{ project.indexLabel }} · {{ project.period }}</span>
@@ -703,7 +723,16 @@
       <div id="agent-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-busy="{{ chatLoading }}" style="max-height:280px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; padding:4px 18px 8px; font-size:14px; scroll-behavior:smooth">
         <sc-for list="{{ messages }}" as="msg" hint-placeholder-count="1">
           <div style="display:flex; justify-content:{{ msg.justify }}">
-            <div style="max-width:84%; border-radius:{{ msg.radius }}; padding:9px 13px; white-space:pre-line; line-height:1.55; background:{{ msg.bg }}; color:{{ msg.color }}; box-shadow:{{ msg.shadow }}">{{ msg.content }}</div>
+            <div style="max-width:84%; border-radius:{{ msg.radius }}; padding:9px 13px; white-space:pre-line; line-height:1.55; background:{{ msg.bg }}; color:{{ msg.color }}; box-shadow:{{ msg.shadow }}">
+              <span>{{ msg.content }}</span>
+              <sc-if value="{{ msg.actionsVisible }}" hint-placeholder-val="{{ false }}">
+                <div class="chat-reference-list" aria-label="{{ msg.referencesLabel }}">
+                  <sc-for list="{{ msg.actions }}" as="action" hint-placeholder-count="1">
+                    <button type="button" class="chat-reference" onClick="{{ action.onClick }}"><span aria-hidden="true">↗</span>{{ action.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
           </div>
         </sc-for>
         <sc-if value="{{ chatLoading }}" hint-placeholder-val="{{ false }}">
@@ -944,19 +973,25 @@ class Component extends DCLogic {
     const previous = petImage.getAttribute("src");
     const previousScale = petImage.style.scale || "1";
 
-    // The live sprite is never faded, only swapped: see the [data-pet-image]
-    // rule for why its opacity must not depend on a transition completing.
-    petImage.setAttribute("src", next.src);
-    petImage.style.scale = next.scale;
-
-    if (!ghost || !previous) return;
+    if (!ghost || !previous) {
+      petImage.setAttribute("src", next.src);
+      petImage.style.scale = next.scale;
+      return;
+    }
     ghost.setAttribute("src", previous);
     ghost.style.scale = previousScale;
-    ghost.style.transition = "none";
-    ghost.style.opacity = "1";
-    void ghost.offsetWidth; // flush the reset so the fade-out actually animates
-    ghost.style.transition = "opacity 300ms cubic-bezier(.4,0,.2,1)";
-    ghost.style.opacity = "0";
+
+    // Restarting classes instead of stacking transition callbacks makes rapid
+    // think → talk → celebrate changes deterministic: the latest outgoing
+    // frame always replaces the previous ghost and begins one clean gesture.
+    ghost.classList.remove("pet-pose-leave");
+    petImage.classList.remove("pet-pose-enter");
+    void ghost.offsetWidth;
+
+    petImage.setAttribute("src", next.src);
+    petImage.style.scale = next.scale;
+    ghost.classList.add("pet-pose-leave");
+    petImage.classList.add("pet-pose-enter");
   }
 
   syncDynamicMedia() {
@@ -1328,8 +1363,8 @@ class Component extends DCLogic {
     const has = (...keys) => keys.some((k) => q.includes(k.toLowerCase()));
     if (has("履历", "经历", "career", "工作")) {
       return this.t(
-        "职业履历：\n· 2024.05 — 2026.05｜维特联合（北京）科技发展公司 · AI 产品\n· 2023.10 — 2024.05｜深圳嘉航电液伺服阀技术有限公司 · 产品\n· 2021.09 — 2023.09｜武警湖北总队 · 义务兵\n\n详见「职业履历」栏目。",
-        "Career:\n· 2024.05 — 2026.05 | Weite United (Beijing) Technology · AI Product\n· 2023.10 — 2024.05 | Shenzhen Jiahang Servo Valve · Product\n· 2021.09 — 2023.09 | Hubei Armed Police Corps · Enlisted\n\nSee the Career section."
+        "根据网站中的「职业履历」，张若磐的经历是：\n· 2024.05 — 2026.06｜维特联合（北京）科技发展公司（广州分公司）· AI 产品经理\n· 2023.10 — 2024.05｜深圳嘉航电液伺服阀技术有限公司 · 产品经理\n· 2021.09 — 2023.09｜武警湖北总队 · 义务兵\n· 2020.11 — 2021.05｜京东科技 · 产品助理（实习）",
+        "Career:\n· 2024.05 — 2026.06 | Weite United (Beijing) Technology, Guangzhou Branch · AI Product Manager\n· 2023.10 — 2024.05 | Shenzhen Jiahang Servo Valve · Product Manager\n· 2021.09 — 2023.09 | Hubei Armed Police Corps · Enlisted\n· 2020.11 — 2021.05 | JD Technology · Product Assistant Intern\n\nSee the Career section."
       );
     }
     if (has("demo")) {
@@ -1346,20 +1381,20 @@ class Component extends DCLogic {
     }
     if (has("一分钟", "one minute")) {
       return this.t(
-        "一分钟了解他：近 3 年产品经验（其中 2 年 AI 产品），主导物流单证 AI 识别（准确率 70%→90%+，单客户月省约 2 万元）与企业级 RAG 知识库问答（自动解决率 60%）两个 0→1 项目；此前在制造业主导仓储管理系统从 0 到 1 落地，将平均找料时间由约 30 分钟缩短至 3 分钟内。军旅出身，执行力和抗压能力强。",
-        "One-minute intro: ~3 years in product (2 in AI). Led two 0→1 launches — AI document recognition (accuracy 70%→90%+, ~¥20K/month saved per client) and an enterprise RAG assistant (60% auto-resolution). Previously led a warehouse management system from 0→1 in manufacturing, cutting average material-search time from ~30 minutes to under 3. Military background; strong execution under pressure."
+        "结合他的职业履历与三个项目案例来看：张若磐有 2 年 AI 产品经理经验，负责物流单证智能识别（字段准确率约 70%→90%+，人工操作约 30 分钟→5 分钟内）与企业级 RAG 知识库问答（标准问题自动解决率约 60%）；此前负责仓储管理系统，将物料平均查找时间由约 30 分钟缩短至 3 分钟。",
+        "One-minute intro: Two years as an AI Product Manager. Delivered intelligent document processing (field accuracy ~70%→90%+, manual work ~30 minutes→under 5, ~¥20K net monthly savings per client), enterprise RAG Q&A (~60% auto-resolution for standard questions), and a warehouse system that cut average material-search time from ~30 minutes to 3."
       );
     }
     if (has("面试", "interview")) {
       return this.t(
-        "为什么值得面试：\n· 两个 0→1 的 AI 项目独立落地，且都有可验证的量化结果（准确率 70%→90%+、自动解决率 60%）\n· 会做技术选型与评估体系：主导 OCR+LLM → 多模态端到端的路线切换，设计分层评估与扰动测试集\n· 方案能标准化复用：单证识别沉淀为公司级能力，服务 3 家百人规模企业客户",
-        "Why interview him:\n· Two 0→1 AI launches with verifiable metrics (accuracy 70%→90%+, 60% auto-resolution)\n· Strong on tech selection & evaluation: led the OCR+LLM → end-to-end multimodal switch; designed layered evaluation and perturbation test sets\n· Solutions standardize and scale: document recognition reused across 3 enterprise clients"
+        "从「物流单证智能识别」和「RAG 知识库问答」两个项目看，他值得面试的原因是：\n· 能基于准确率、成本、时延、数据条件和业务风险进行 AI 方案横评与 ROI 取舍\n· 设计 150 份真实单据评估集，并推动 OCR＋大模型抽取切换至端到端多模态\n· 建立人机协同、异常治理、Bad Case 回传与数据反馈闭环，单证方案完成 3 家企业客户验收",
+        "Why interview him:\n· Evaluates AI options through accuracy, cost, latency, data conditions, business risk, and ROI\n· Designed a 150-document evaluation set and moved from OCR + LLM extraction to end-to-end multimodal processing\n· Built human-in-the-loop, exception, bad-case, and feedback mechanisms; the document solution passed acceptance at three enterprise clients"
       );
     }
     if (has("成功", "successful")) {
       return this.t(
-        "最成功的项目：物流单证智能识别与自动填充系统（0→1 产品负责人）。\n把托书/提单等 20–30 字段的手工录入升级为「AI 预填 + 人工复核」：主导 OCR+LLM 向多模态端到端的路线切换，设计分层评估与 Badcase 归因闭环；1 个月交付上线，准确率 70%→90%+，单客户月省约 2 万元，复用至 3 家企业客户。",
-        "Most successful project: AI Logistics Document Recognition & Auto-fill (0→1 lead).\nUpgraded 20–30-field manual entry to AI pre-fill + human review: drove the switch to end-to-end multimodal models, built layered evaluation and a bad-case attribution loop; shipped in 1 month, accuracy 70%→90%+, ~¥20K/month saved per client, reused across 3 clients."
+        "结合「物流单证智能识别与自动填充系统」项目来看，这是目前公开案例中结果最完整的一个：他把模糊的效率诉求转化为「批量上传—AI 预填—人工确认—数据入库」链路，并基于横向评测推动 OCR＋大模型抽取切换至端到端多模态。最终字段准确率约 70%→90%+，人工操作约 30 分钟→5 分钟内，3 家企业客户完成验收。",
+        "Most successful project: AI Logistics Document Recognition & Auto-fill.\nTranslated a vague efficiency request into batch upload → AI pre-fill → human confirmation → commit, and used comparative evaluation to move from OCR + LLM extraction to end-to-end multimodal processing. Field accuracy rose from ~70% to 90%+, manual work fell from ~30 minutes to under 5, and three enterprise clients accepted the system."
       );
     }
     if (has("失败", "fail")) {
@@ -1370,26 +1405,26 @@ class Component extends DCLogic {
     }
     if (has("项目", "project", "案例")) {
       return this.t(
-        "AI 项目案例：\n· 物流单证智能识别与自动填充系统（0→1 产品负责人，准确率 70%→90%+）\n· 系统操作知识库问答系统 RAG（自动解决率 60%）\n· 克运物流安全管理平台（项目负责人）\n· 仓储管理系统（唯一产品负责人，平均找料时间 30 分钟→3 分钟内）\n\n详见「AI 项目案例」栏目。",
-        "Projects:\n· AI Logistics Document Recognition & Auto-fill (0→1 lead, accuracy 70%→90%+)\n· RAG Knowledge-base Q&A (60% auto-resolution)\n· Keyun Logistics Safety Platform (project lead)\n· Warehouse Management System (sole product lead, average material-search time cut from 30 minutes to under 3)\n\nSee the AI Projects section."
+        "根据网站中的「AI 项目案例」，目前公开了三个完整项目：\n· 物流单证智能识别与自动填充系统（字段准确率约 70%→90%+）\n· 系统操作知识库问答系统 RAG（标准问题自动解决率约 60%）\n· 仓储管理系统（物料平均查找时间约 30 分钟→3 分钟）",
+        "Projects:\n· AI Logistics Document Recognition & Auto-fill (field accuracy ~70%→90%+)\n· RAG Knowledge-base Q&A (~60% auto-resolution for standard questions)\n· Warehouse Management System (average material-search time ~30 minutes→3)\n\nSee the Projects section."
       );
     }
     if (has("优势", "strength", "擅长")) {
       return this.t(
-        "他的突出优势是把真实业务问题转化为可交付的 AI 产品，并用评估体系和 ROI 约束方案：主导两个 0→1 AI 项目，单证识别准确率由约 70% 提升至 90%+，RAG 知识类问题自动解决率达 60%。",
-        "His main strength is turning real business problems into shippable AI products while constraining decisions with evaluation and ROI. He led two 0→1 AI launches: document accuracy improved from ~70% to 90%+, and the RAG assistant reached 60% auto-resolution."
+        "结合「物流单证智能识别」与「RAG 知识库问答」两个项目来看，他的突出优势是把真实业务问题转化为可交付的 AI 产品，并用评测体系、风险机制和 ROI 约束方案。对应结果是：单证字段准确率由约 70% 提升至 90%+，RAG 标准问题自动解决率约 60%。",
+        "His main strength is turning real business problems into shippable AI products while constraining decisions with evaluation, risk controls, and ROI. Document field accuracy improved from ~70% to 90%+, and the RAG system reached ~60% auto-resolution for standard questions."
       );
     }
     if (has("agent")) {
       return this.t(
-        "从现有项目可以看到他对 Agent 的方法：先收敛高频、可验证的任务边界，再设计操作查询、界面引导和历史问题检索；按风险分级配置权限与人工兜底，并通过评估集、Badcase 归因和反馈闭环持续优化。",
+        "结合他负责的「系统操作知识库问答系统（RAG）」项目来看，他做 Agent 产品会先收敛高频、可验证的任务边界，再设计操作查询、界面引导和历史问题检索；按风险分级配置权限与人工兜底，并通过评估集、Bad Case 归因和反馈闭环持续优化。",
         "His current work suggests an Agent approach that starts with frequent, verifiable tasks; adds operational lookup, UI guidance, and history search; then uses risk-tiered permissions, human fallback, evaluation sets, and bad-case feedback loops."
       );
     }
     if (has("rag")) {
       return this.t(
-        "他的实践判断是：RAG 适合答案相对稳定、需要持续更新且可校准的企业操作知识；对参数配置、方案设计等缺少标准答案或频繁变化的内容应谨慎纳入。落地重点不只是模型，而是知识治理、切片检索、评估集和 Badcase 闭环。",
-        "His project view is that RAG fits stable, maintainable, and verifiable operational knowledge. Frequently changing configuration or solution-design content without canonical answers should be treated cautiously. Governance, retrieval design, evaluation, and bad-case loops matter as much as the model."
+        "结合他负责的「系统操作知识库问答系统（RAG）」项目来看，他并不把 RAG 只当作“检索＋生成”，而是把重点放在多租户知识架构、分类与版本权限治理、混合检索、元数据过滤、重排序、来源引用和风险路由上；再通过覆盖召回、答案、风险判断及工单字段的分层评测与 Bad Case 归因持续优化。这个项目最终将标准问题自动解决率提升到约 60%，重复咨询下降约 50%。",
+        "His RAG work covers multi-tenant knowledge architecture, classification, version and permission governance, hybrid retrieval, metadata filtering, reranking, citations, and risk routing, improved through layered evaluation and bad-case attribution."
       );
     }
     if (has("离开", "leave", "离职")) {
@@ -1400,14 +1435,14 @@ class Component extends DCLogic {
     }
     if (has("研究", "research", "最近")) {
       return this.t(
-        "网站资料显示，他近期持续关注企业级 RAG、任务型 Agent、模型选择与 AI 产品的成本—效果权衡；没有公开更具体的当前研究计划。",
+        "结合他的 RAG 项目与近期文章来看，他持续关注企业级 RAG、任务型 Agent、模型选择与 AI 产品的成本—效果权衡；网站没有公开更具体的当前研究计划。",
         "The site shows ongoing attention to enterprise RAG, task-oriented Agents, model selection, and cost–quality tradeoffs. It does not publish a more specific current research plan."
       );
     }
     if (has("联系", "contact", "邮箱", "email")) {
       return this.t(
-        "联系方式：\n· Email：415753975zhaang@gmail.com\n· 微信与电话：见页面底部「联系我」",
-        "Contact:\n· Email: 415753975zhaang@gmail.com\n· WeChat and phone: see Contact at the bottom of the page"
+        "联系方式：\n· Email：postmaster@zhangruopan.com\n· 微信与电话：见页面底部「联系我」",
+        "Contact:\n· Email: postmaster@zhangruopan.com\n· WeChat and phone: see Contact at the bottom of the page"
       );
     }
     return this.t(
@@ -1445,7 +1480,7 @@ class Component extends DCLogic {
 
       replyId = `reply-${Date.now()}`;
       this.setState((s) => ({
-        messages: [...s.messages, { id: replyId, role: "agent", content: "" }]
+        messages: [...s.messages, { id: replyId, role: "agent", content: "", question: trimmed }]
       }), () => this.scrollChatToBottom());
       this.setPetAction("talk");
 
@@ -1471,13 +1506,13 @@ class Component extends DCLogic {
       }
       this.setPetAction("celebrate", 1600);
     } catch (error) {
-      const offlineReply = this.t("当前使用站内离线资料回答：\n", "Using the site's offline reference answer:\n") + this.agentReply(trimmed);
+      const offlineReply = this.agentReply(trimmed);
       this.setState((s) => ({
         messages: replyId
           ? s.messages.map((message) => message.id === replyId && !message.content
-            ? { ...message, content: offlineReply }
+            ? { ...message, content: offlineReply, question: trimmed }
             : message)
-          : [...s.messages, { role: "agent", content: offlineReply }]
+          : [...s.messages, { role: "agent", content: offlineReply, question: trimmed }]
       }), () => this.scrollChatToBottom());
       this.setPetAction("wave", 1400);
     } finally {
@@ -1558,6 +1593,42 @@ class Component extends DCLogic {
     window.requestAnimationFrame(() => document.getElementById("agent-pet-button")?.focus());
   }
 
+  openChatReference(target) {
+    const section = target.startsWith("project-") ? "projects" : target;
+    this.setState({ chatOpen: false, activeSection: section }, () => {
+      window.requestAnimationFrame(() => {
+        const element = document.getElementById(target);
+        if (!element) return;
+        if (element.tagName === "DETAILS") element.open = true;
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+        try { window.history.replaceState(null, "", `#${target}`); } catch (error) { /* file preview fallback */ }
+        window.setTimeout(() => element.querySelector("summary, h2")?.focus?.({ preventScroll: true }), 420);
+      });
+    });
+  }
+
+  chatReferences(question, answer) {
+    const text = `${question || ""} ${answer || ""}`.toLowerCase();
+    const refs = [];
+    const add = (target, zh, en) => {
+      if (refs.some((item) => item.target === target)) return;
+      refs.push({ target, label: this.t(zh, en) });
+    };
+
+    if (/rag|知识库|检索|多租户/.test(text)) add("project-rag", "查看依据 · RAG 项目", "Source · RAG project");
+    if (/单证|ocr|多模态|识别|最成功/.test(text)) add("project-docs", "查看依据 · 单证项目", "Source · Document AI project");
+    if (/仓储|物料|找料|盘点/.test(text)) add("project-warehouse", "查看依据 · 仓储项目", "Source · Warehouse project");
+    if (/履历|经历|career|工作/.test(text)) add("experience", "查看职业履历", "View career");
+    if (/文章|观点|知乎|公众号|article|研究/.test(text)) add("articles", "查看相关文章", "View related writing");
+    if (/联系|邮箱|email|contact/.test(text)) add("contact", "查看联系方式", "View contact");
+    if (!refs.length && /项目|案例|project|agent|优势|面试/.test(text)) add("projects", "查看项目案例", "View projects");
+
+    return refs.slice(0, 3).map((item) => ({
+      label: item.label,
+      onClick: () => this.openChatReference(item.target)
+    }));
+  }
+
   minimizePet() {
     this.setState({ petMinimized: true, chatOpen: false });
   }
@@ -1587,14 +1658,14 @@ class Component extends DCLogic {
     const contactItems = [
       { label: t("微信", "WeChat"), value: "quartZ0520" },
       { label: t("电话", "Phone"), value: "15975386509" },
-      { label: t("邮箱", "Email"), value: "415753975zhaang@gmail.com" }
+      { label: t("邮箱", "Email"), value: "postmaster@zhangruopan.com" }
     ].map((item) => ({
       ...item,
       ariaLabel: t(`复制${item.label}：${item.value}`, `Copy ${item.label}: ${item.value}`),
       onClick: () => this.openCopyDialog(item)
     }));
     const heroMetrics = [
-      { value: "2", label: t("AI 产品 0→1 落地", "0→1 AI products shipped") },
+      { value: "2年", label: t("AI 产品经理经验", "AI Product Manager experience") },
       { value: "90%+", label: t("单证识别准确率", "Document accuracy") },
       { value: "60%", label: t("知识问答自动解决率", "Knowledge auto-resolution") },
       { value: "30→3分", label: t("仓库平均找料", "Warehouse material search") }
@@ -1602,40 +1673,39 @@ class Component extends DCLogic {
 
     const experiences = [
       {
-        period: "2024.05 — 2026.05",
-        title: t("维特联合（北京）科技发展公司 · AI 产品", "Weite United (Beijing) Technology · AI Product"),
+        period: "2024.05 — 2026.06",
+        title: t("维特联合（北京）科技发展公司（广州分公司）· AI 产品经理", "Weite United (Beijing) Technology, Guangzhou Branch · AI Product Manager"),
         body: t(
-          "对接客户业务方，负责 AI 应用与智能识别需求的收集、转化与交付跟进；主导物流单证 AI 识别与自动填充系统、RAG 知识库问答系统两个 0→1 项目落地，并主导客服 Agent 形态演进规划（已完成 Demo 验证）。",
-          "Gathered and translated client needs for AI applications and intelligent document recognition; led two 0→1 launches — an AI document recognition & auto-fill system and a RAG knowledge-base Q&A system — and drove the customer-service Agent roadmap (demo validated)."
+          "负责物流单证智能识别与自动填充系统、系统操作知识库问答系统（RAG）的需求转译、方案决策、评测验收、风险治理与交付复用。",
+          "Owned requirements translation, solution decisions, evaluation, risk controls, delivery, and reuse for intelligent logistics-document processing and a RAG system-operations knowledge base."
         ),
         responsibilities: [
-          t("对接客户业务方，梳理 AI 应用、智能识别与 SaaS 流程优化需求，将业务流程、核心痛点、字段规则、异常场景和验收预期沉淀为结构化需求。", "Partnered with client teams to structure AI, document-recognition, and SaaS workflow needs into processes, pain points, field rules, edge cases, and acceptance criteria."),
-          t("维护需求池、PRD、任务链路与变更记录，跟进评审、排期、测试和交付；参与功能测试、Bug 复现、上线前验收与客户培训。", "Maintained the backlog, PRDs, task links, and change logs; coordinated reviews, schedules, testing, delivery, user training, and go-live acceptance."),
-          t("参与识别样本标注、分类、结果核验与 Badcase 整理，协助定位识别、字段映射和规则边界问题。", "Worked on sample labeling, classification, output verification, and bad-case analysis across recognition, field mapping, and boundary rules.")
+          t("调研客户单据处理流程、业务量及异常场景，梳理多类物流单证、核心字段和 7 个系统界面的映射关系，将模糊诉求转化为完整产品链路。", "Researched client document workflows, volume, and exceptions; mapped document types and core fields to seven system screens and translated a vague request into a complete product flow."),
+          t("设计 150 份真实单据评估集与字段级准确率口径；基于横向评测推动 OCR＋大模型抽取切换至端到端多模态，并建议暂缓模型微调。", "Designed a 150-document evaluation set and field-level accuracy metric; used comparative evaluation to move from OCR + LLM extraction to end-to-end multimodal processing and recommended deferring fine-tuning."),
+          t("建立面向 11 家客户的多租户知识架构，设计混合检索、元数据过滤、重排序、来源引用、风险路由与分层评测体系。", "Built a multi-tenant knowledge architecture for 11 clients, with hybrid retrieval, metadata filtering, reranking, citations, risk routing, and layered evaluation.")
         ],
         results: [
-          t("1 个月交付物流单证识别系统，准确率由约 70% 提升至 90%+，单客户月省约 2 万元，能力复用至 3 家百人规模客户。", "Delivered the logistics document system in one month; improved accuracy from ~70% to 90%+, saved ~¥20K per client monthly, and reused it across three enterprise clients."),
-          t("治理并入库 1000+ 页操作文档，RAG 知识类问题自动解决率达 60%，客服重复咨询量下降约 50%。", "Governed and ingested 1,000+ pages; the RAG assistant reached 60% auto-resolution and cut repeat support queries by ~50%."),
-          t("完成客服 Agent 演进规划与 Demo 验证，并进入开发排期。", "Completed the customer-service Agent roadmap and demo validation, moving it into development planning.")
+          t("物流单证字段准确率由约 70% 提升至 90% 以上，人工操作由约 30 分钟缩短至 5 分钟以内；同一核心架构完成 3 家企业客户验收。", "Improved logistics-document field accuracy from ~70% to 90%+, cut manual work from ~30 minutes to under 5, and completed acceptance for three enterprise clients on one core architecture."),
+          t("按实际业务量及模型调用成本测算，单客户月均净节省约 2 万元。", "Based on actual volume and model-call costs, net savings averaged about ¥20K per client per month."),
+          t("RAG 平均响应由约半小时缩短至分钟级，标准问题自动解决率约 60%，重复咨询下降约 50%，释放 5 名客服的重复检索与基础答疑成本。", "Cut average RAG response time from about half an hour to minutes, reached ~60% auto-resolution for standard questions, reduced repeat inquiries by ~50%, and freed five support staff from repetitive lookup and basic Q&A.")
         ]
       },
       {
         period: "2023.10 — 2024.05",
-        title: t("深圳嘉航电液伺服阀技术有限公司 · 产品", "Shenzhen Jiahang Electro-hydraulic Servo Valve · Product"),
+        title: t("深圳嘉航电液伺服阀技术有限公司 · 产品经理", "Shenzhen Jiahang Electro-hydraulic Servo Valve · Product Manager"),
         body: t(
-          "作为唯一产品负责人，协同 2 名研发并对接仓库、生产、采购和品质部门，主导仓储管理系统从 0 到 1 落地，完成物料与库位规则、条码出入库、盘点和库存预警设计。",
-          "As the sole product lead, partnered with two engineers and warehouse, production, purchasing, and quality teams to launch a warehouse management system from 0→1, covering material and location rules, barcode transactions, stocktaking, and inventory alerts."
+          "面向仓库物品类型复杂、人工台账与经验管理带来的查找、记录和缺料问题，在有限研发资源下建设轻量化仓储管理系统。",
+          "Built a lightweight warehouse-management system with limited engineering resources to address slow material search, incomplete records, and late shortage discovery caused by manual ledgers and experience-based operations."
         ),
         responsibilities: [
-          t("实地跟随仓管员走查「收货 → 检验 → 上架 → 领料 → 退料 → 盘点」完整流程，梳理仓管、采购、生产、品质 4 类角色及错料、缺料、超领、待检品混放等异常场景。", "Shadowed warehouse staff through receiving, inspection, put-away, picking, returns, and stocktaking; mapped four user roles and exceptions such as wrong items, shortages, over-issuing, and mixed pending-inspection stock."),
-          t("主导物料编码、库位编码（库区–货架–层–位）与物料分类体系设计，推动历史散乱物料完成一次性梳理和编码。", "Designed material codes, location codes (zone–rack–level–position), and the material taxonomy, then drove one-time cleanup and coding of legacy stock."),
-          t("输出 PRD、流程图、状态说明和页面原型，覆盖出入库、移库、盘点、库存查询、安全库存预警、操作日志与权限控制；与研发确定条码方案并裁剪一期范围。", "Produced the PRD, process flows, state definitions, and prototypes for stock movements, stocktaking, lookup, safety-stock alerts, logs, and permissions; aligned the barcode solution with engineering and scoped phase one."),
-          t("主导核心流程测试与验收，组织仓库人员试用、培训并输出操作手册；上线后驻场收集反馈，迭代高频操作路径与错扫提醒。", "Led core-flow testing and acceptance, user trials, training, and the operations manual; followed up on site after launch to simplify frequent actions and add wrong-scan alerts.")
+          t("调研物料存放、领用、归还及盘点流程，识别物料、库位、库存和流转记录缺少统一关联的核心问题。", "Researched storage, issue, return, and stocktaking flows and identified the missing unified relationship among materials, locations, inventory, and movement records."),
+          t("结合业务风险与 2 名研发资源，优先建设物料台账、库位、出入库、库存查询和盘点能力，并补充退库、缺料预警及权限管理。", "With two engineers and explicit business-risk constraints, prioritized material ledgers, locations, stock movements, inventory search, and stocktaking, then added returns, shortage alerts, and permissions."),
+          t("设计物料、库位、库存和操作记录的数据关系，明确入库、领用、归还、移库及盘点差异处理规则。", "Designed the data relationships among materials, locations, inventory, and operation records, with rules for receipt, issue, return, transfer, and stocktaking differences."),
+          t("协调研发完成开发、测试和客户上线，推动历史物料及库位数据治理，并通过仓库进出时间登记表验证上线效果。", "Coordinated development, testing, and client launch; governed legacy material and location data and verified results through warehouse entry and exit time records.")
         ],
         results: [
-          t("仓储管理系统按期交付并通过内部验收，覆盖出入库、库位管理、盘点、库存预警和权限控制 5 个核心模块，完成 20 种物料的编码与库位规范化。", "Delivered the system on schedule and passed internal acceptance, covering five core modules and standardizing codes and locations for 20 material types."),
-          t("员工平均找料时间由约 30 分钟缩短至 3 分钟内；月度盘点投入由 3 人降至 1 人。", "Cut average material-search time from ~30 minutes to under 3 and reduced monthly stocktaking staffing from three people to one."),
-          t("通过安全库存预警，月均缺料停线或紧急采购由 5 次降至 1 次；组织培训 3 场并推动修复缺陷 10 个。", "Reduced monthly line stops or emergency purchases caused by shortages from five to one through safety-stock alerts; ran three training sessions and drove fixes for 10 defects.")
+          t("核心仓储流程完成上线。", "Launched the core warehouse workflows."),
+          t("根据上线初期连续半个月统计，物料平均查找时间由约 30 分钟缩短至 3 分钟，月度盘点投入由约 3 人减少至 1 人。", "During the first half-month after launch, average material-search time fell from ~30 minutes to 3, and monthly stocktaking staffing dropped from about three people to one.")
         ]
       },
       {
@@ -1650,8 +1720,21 @@ class Component extends DCLogic {
           t("负责集体任务中的信息传达、进度跟进与标准化流程复盘，在高压、严肃、低容错环境下保持稳定输出。", "Handled communication, progress tracking, and standardized reviews while maintaining reliable execution in a high-pressure, low-tolerance environment.")
         ],
         results: [
-          t("成功编写党支部和团支部记录文档并通过部队检验；获「四有」优秀个人、入党积极分子。", "Prepared Party and Youth League branch records that passed inspection; recognized as an outstanding individual and Party applicant."),
-          t("射击考试前三，体能考核全 A。", "Placed top three in marksmanship and earned all-A fitness scores.")
+          t("完成两年服役，获评「四有」优秀个人。", "Completed two years of service and was recognized as a Four-Haves outstanding individual.")
+        ]
+      },
+      {
+        period: "2020.11 — 2021.05",
+        title: t("京东科技 · 产品助理（实习）", "JD Technology · Product Assistant Intern"),
+        body: t(
+          "参与企业服务产品的需求分析、产品设计及项目协同。",
+          "Participated in requirements analysis, product design, and project coordination for enterprise-service products."
+        ),
+        responsibilities: [
+          t("协助完成业务需求梳理、原型设计与研发跟进。", "Assisted with business-requirement analysis, prototyping, and engineering follow-up.")
+        ],
+        results: [
+          t("在成熟 ToB 产品体系中建立需求分析、产品文档及跨团队协作的基础方法。", "Built foundational methods for requirements analysis, product documentation, and cross-team collaboration in a mature B2B product system.")
         ]
       }
     ];
@@ -1659,86 +1742,70 @@ class Component extends DCLogic {
     const projectMetrics = [
       { metric: "90%+", metricLabel: t("识别准确率", "Recognition accuracy"), accent: "#8fc2ff" },
       { metric: "60%", metricLabel: t("自动解决率", "Auto-resolution"), accent: "#7fe3dc" },
-      { metric: "闭环", metricLabel: t("安全流程线上化", "Safety workflow digitized"), accent: "#c4b5f5" },
       { metric: "30→3分", metricLabel: t("平均找料时间", "Average material search"), accent: "#a3e3c2" }
     ];
     const projectItems = [
       {
-        period: "2025.10 — " + t("至今", "Now"),
-        role: t("0→1 产品负责人", "0→1 Product Lead"),
+        anchor: "project-docs",
+        period: "2025.05 — 2026.06",
+        role: t("AI 产品经理", "AI Product Manager"),
         title: t("物流单证智能识别与自动填充系统", "AI Logistics Document Recognition & Auto-fill"),
         summary: t(
-          "基于多模态大模型构建「批量上传 → AI 识别抽取 → 字段映射填充 → 人工复核 → 入库」全链路，将纯手工录入升级为「AI 预填 + 复核」。识别准确率由约 70% 提升至 90% 以上，单客户月均节省人力成本约 2 万元，单张全链路成本约 1 元；方案标准化复用至 3 家百人规模企业客户。",
-          "Built a multimodal-LLM pipeline (batch upload → AI extraction → field mapping → human review → commit), replacing manual entry with AI pre-fill + review. Accuracy improved from ~70% to 90%+, saving ~¥20K/month per client at ~¥1 per document; standardized and reused across 3 enterprise clients."
+          "将客户「提升单据处理效率」的模糊需求转化为「批量上传 → AI 预填 → 人工确认 → 数据入库」完整产品链路。字段准确率由约 70% 提升至 90% 以上，人工操作时长由约 30 分钟缩短至 5 分钟以内；同一核心架构完成 3 家企业客户验收。",
+          "Translated a vague document-efficiency request into batch upload → AI pre-fill → human confirmation → commit. Field accuracy rose from ~70% to 90%+, manual work fell from ~30 minutes to under 5, and three enterprise clients accepted the same core architecture."
         ),
         work: [
-          t("独立负责产品侧 0→1：客户调研、单证类型与字段体系、录入流程、验收方式、排期和验收推进；围绕 20–30 个字段设计字段来源、必填规则、映射位置与复核要求。", "Owned product delivery end to end: research, document and field taxonomy, workflow, acceptance, schedule, and rollout; defined source, required rules, mapping, and review for 20–30 fields per document."),
-          t("主导技术路线从「OCR + 大模型」切换为多模态端到端识别；横向评测 Gemini、Claude、GPT，并以准确率、成本、稳定性和 ROI 决定暂缓微调。", "Drove the shift from OCR + LLM to end-to-end multimodal recognition; benchmarked Gemini, Claude, and GPT, and deferred fine-tuning based on accuracy, cost, stability, and ROI."),
-          t("设计分层评估与人工改写扰动测试集，区分识别层与字段映射层误差；建立批量复核、错误归因、提示词和知识库迭代闭环。", "Built layered evaluation and human-edited perturbation sets to isolate recognition vs. mapping errors, plus a review, attribution, prompt, and knowledge iteration loop."),
-          t("协调 5 名研发、3 名测试及客户业务负责人和 20 名一线录入人员，按模板配置、联调、填充优化、验收四阶段推进。", "Coordinated five engineers, three testers, client owners, and 20 frontline operators through configuration, integration, optimization, and acceptance.")
+          t("调研客户单据处理流程、业务量及异常场景，梳理多类物流单证、核心字段和 7 个系统界面的映射关系。", "Researched client document workflows, volume, and exceptions and mapped document types and core fields to seven system screens."),
+          t("设计 150 份真实单据评估集，覆盖手写体、印章遮挡、低清晰度等困难场景；定义格式归一后的字段级准确率。", "Designed a 150-document evaluation set covering handwriting, stamp occlusion, and low-resolution cases, with normalized field-level accuracy."),
+          t("针对 OCR＋大模型抽取的准确率瓶颈，基于横向评测推动切换至端到端多模态；综合样本量、微调成本、交付周期与收益，建议暂缓微调。", "Used comparative evaluation to move from OCR + LLM extraction to end-to-end multimodal processing and recommended deferring fine-tuning based on sample size, cost, timeline, and expected returns."),
+          t("设计全字段人工确认、识别失败转人工录入、未经确认不得入库及人工修改结果回传机制，并沉淀字段模板、评测口径与交付流程。", "Designed full-field human confirmation, manual fallback on failure, no commit before confirmation, and edit feedback, then standardized field templates, evaluation criteria, and delivery flows.")
         ],
         impact: [
-          t("1 个月完成交付并通过 ≥90% 的客户验收基线；准确率由约 70% 提升至 90% 以上。", "Delivered and passed the ≥90% client acceptance bar in one month, improving accuracy from ~70% to 90%+."),
-          t("首发客户 20 名录入人员由逐字段手工录入转为 AI 预填 + 复核，月均节省约 2 万元（约 1–2 名全职人力）。", "Moved 20 operators from manual entry to AI pre-fill + review, saving ~¥20K monthly—roughly one to two full-time roles."),
-          t("单张全链路成本约 1 元；沉淀字段模板、识别链路及评估优化 SOP，累计服务 3 家百人规模企业客户。", "Kept end-to-end cost near ¥1 per document and standardized templates, the recognition chain, and optimization SOPs across three enterprise clients.")
+          t("字段准确率由约 70% 提升至 90% 以上，人工操作时长由约 30 分钟缩短至 5 分钟以内。", "Improved field accuracy from ~70% to 90%+ and cut manual work from ~30 minutes to under 5."),
+          t("基于同一核心架构完成 3 家企业客户验收，交付周期由首家约 1 个月缩短至第三家约半个月。", "Completed acceptance for three enterprise clients on one core architecture, reducing delivery time from about one month for the first to about half a month for the third."),
+          t("按实际业务量及模型调用成本测算，单客户月均净节省约 2 万元。", "Based on actual volume and model-call costs, net savings averaged about ¥20K per client per month.")
         ]
       },
       {
-        period: "2024.10 — " + t("至今", "Now"),
-        role: t("AI 产品设计与实现", "AI Product Design & Delivery"),
+        anchor: "project-rag",
+        period: "2024.10 — 2026.06",
+        role: t("AI 产品经理", "AI Product Manager"),
         title: t("系统操作知识库问答系统（RAG）", "RAG Knowledge-base Q&A for System Operations"),
         summary: t(
-          "治理并入库 1000+ 页、覆盖多个异构业务系统的操作文档，搭建 RAG 问答助手承接高频操作类咨询：知识类问题自动解决率达 60%，客服重复咨询量下降约 50%。已完成任务型客服 Agent 演进规划与 Demo 验证，进入开发排期。",
-          "Curated and ingested 1,000+ pages of operation docs across heterogeneous systems into a RAG assistant: 60% auto-resolution of knowledge queries, ~50% fewer repeat tickets. Task-oriented Agent roadmap validated via demo and scheduled for development."
+          "面向公司长期服务的 11 家企业客户，将分散在飞书和客服经验中的 550 余个操作及运维问题重构为可治理、可评估、可持续迭代的企业知识基础设施。",
+          "For 11 long-term enterprise clients, restructured 550+ operation and maintenance issues scattered across Feishu and support experience into governable, evaluable, and continuously improvable knowledge infrastructure."
         ),
         work: [
-          t("将范围收敛至系统操作文档类问题，主动排除参数配置、设计方案等无标准答案且频繁变动的内容，控制维护成本与错误回答风险。", "Scoped the product to system-operation questions, excluding unstable, non-canonical configuration and solution-design content to control maintenance and answer risk."),
-          t("对比 FAQ、模型训练与 Prompt + RAG 路线；基于存量知识质量、准确率、响应速度、维护成本和更新难度选择 RAG，并制定先校准后入库机制。", "Compared FAQ, model training, and Prompt + RAG; selected RAG based on corpus quality, accuracy, latency, maintenance, and update cost, with a validate-before-ingest gate."),
-          t("按货代、ERP、堆场/码头等系统与操作模块进行切片、分库和跨库召回设计；建立覆盖高频、易混淆和多样表达的评估集及 80% 上线基线。", "Designed system/module-aware chunking, separate indexes, and cross-index retrieval across forwarding, ERP, and yard systems; set an 80% launch baseline with diverse evaluation cases."),
-          t("规划客服助手向任务型 Agent 演进：扩展操作查询、界面引导、历史问题检索和会话中新知识登记，并按风险分级设计权限与人工兜底。", "Planned the move to a task-oriented Agent with operational lookup, UI guidance, history search, and knowledge capture, using risk-tiered permissions and human fallback.")
+          t("制定「知识治理—客服辅助—低风险自动处理—复杂问题转人工」的分阶段落地路径，明确 AI 能力边界、风险等级和上线节奏。", "Defined a phased path from knowledge governance to support assistance, low-risk automation, and human handoff for complex issues, with explicit AI boundaries, risk levels, and release pacing."),
+          t("建立面向 11 家客户的多租户知识架构，统一分类、版本、权限、责任人和有效期管理机制。", "Built a multi-tenant knowledge architecture for 11 clients with unified classification, version, permission, owner, and validity management."),
+          t("设计混合检索、元数据过滤、重排序、来源引用及风险路由方案，控制知识误召回和模型幻觉。", "Designed hybrid retrieval, metadata filtering, reranking, citations, and risk routing to control retrieval errors and hallucinations."),
+          t("搭建覆盖召回、答案、风险判断及工单字段的分层评测体系，通过 Bad Case 归因持续优化知识、检索和 Prompt。", "Built layered evaluation for retrieval, answers, risk judgments, and ticket fields, using bad-case attribution to improve knowledge, retrieval, and prompts."),
+          t("推动 Agent 与运维平台打通，实现标准问题回答、信息补全、复杂问题转人工及新增需求自动建单。", "Connected the Agent to the operations platform for standard answers, information completion, human handoff, and automatic ticket creation for new requests.")
         ],
         impact: [
-          t("治理并入库 1000+ 页、覆盖多个异构业务系统的操作文档，约 1 个多月完成上线。", "Governed and ingested 1,000+ pages across heterogeneous systems and launched in a little over one month."),
-          t("知识类问题自动解决率达 60%，客服重复咨询量下降约 50%。", "Reached 60% auto-resolution for knowledge questions and reduced repeat support queries by ~50%."),
-          t("沉淀范围界定、知识治理、切片策略、评估集和 Badcase 分析等企业级 RAG 落地 SOP。", "Codified an enterprise RAG SOP covering scope, governance, chunking, evaluation, and bad-case analysis.")
+          t("将平均响应时间由约半小时缩短至分钟级，标准问题自动解决率达到约 60%，重复咨询下降约 50%。", "Cut average response time from about half an hour to minutes, reached ~60% auto-resolution for standard questions, and reduced repeat inquiries by ~50%."),
+          t("释放 5 名客服的重复检索与基础答疑成本，使其转向复杂运维处理、知识维护及客户需求跟进。", "Freed five support staff from repetitive lookup and basic Q&A so they could focus on complex operations, knowledge maintenance, and client follow-up."),
+          t("沉淀知识治理、RAG 评测、风险控制与 Agent 编排能力，形成可面向不同客户和产品模块复用的标准化解决方案。", "Standardized knowledge governance, RAG evaluation, risk control, and Agent orchestration for reuse across clients and product modules.")
         ]
       },
       {
-        period: "2025.10 — 2026.04",
-        role: t("项目负责人", "Project Lead"),
-        title: t("克运物流安全管理平台", "Keyun Logistics Safety Management Platform"),
-        summary: t(
-          "面向堆场安全管理场景建设统一平台，覆盖安全巡检、隐患上报与整改闭环、风险分级、人员培训与数据看板，降低人工台账与跨部门沟通成本。",
-          "A unified platform for yard safety management — inspections, hazard reporting with closed-loop remediation, risk grading, training, and dashboards — cutting manual ledgers and cross-team overhead."
-        ),
-        work: [
-          t("对接客户安全管理、业务部门与实施团队，梳理安全巡检、隐患整改、风险分级和台账统计需求，明确角色、流程、字段规则、状态流转与验收标准。", "Worked with safety, business, and implementation teams to define roles, workflows, field rules, state transitions, and acceptance for inspections, remediation, risk grading, and ledgers."),
-          t("协助输出功能说明、流程图、页面原型、字段清单与异常场景；维护需求池、PRD、任务链路和变更记录。", "Produced functional specs, flows, prototypes, field lists, and edge cases while maintaining the backlog, PRD, task links, and change log."),
-          t("参与功能测试、Bug 复现、回归与上线前验收，并整理培训材料、操作手册和验收文档。", "Participated in functional testing, bug reproduction, regression, pre-launch acceptance, training materials, manuals, and acceptance documents.")
-        ],
-        impact: [
-          t("将线下安全管理流程转为线上表单、流程流转、提醒通知和数据看板。", "Converted offline safety processes into online forms, workflows, notifications, and dashboards."),
-          t("支持客户完成系统试用、问题反馈与验收闭环，提升安全问题发现、处理和追踪效率。", "Supported trial, feedback, and acceptance closure, improving safety-issue discovery, handling, and traceability.")
-        ]
-      },
-      {
+        anchor: "project-warehouse",
         period: "2023.10 — 2024.05",
-        role: t("唯一产品负责人", "Sole Product Lead"),
+        role: t("产品经理", "Product Manager"),
         title: t("仓储管理系统", "Warehouse Management System"),
         summary: t(
-          "面向电液伺服阀零件品类多、库位无规则、账实不符与找料耗时的问题，协同 2 名研发并对接仓库、生产、采购和品质部门，主导仓储管理系统从 0 到 1 落地，以编码规则、条码流转和库存预警替代纸质台账与经验记忆。",
-          "For an electro-hydraulic servo-valve business with fragmented locations, inventory mismatches, and slow material searches, led a warehouse management system from 0→1 with two engineers and warehouse, production, purchasing, and quality teams, replacing paper ledgers and tribal knowledge with coding rules, barcode flows, and inventory alerts."
+          "针对仓库依赖人工台账和员工经验、物料难找、出入库记录不完整及缺料发现滞后等问题，在有限研发资源下建设轻量化仓储管理系统。",
+          "Built a lightweight warehouse-management system with limited engineering resources to address experience-based operations, slow material search, incomplete stock records, and late shortage discovery."
         ),
         work: [
-          t("实地走查「收货 → 检验 → 上架 → 领料 → 退料 → 盘点」流程，梳理 4 类角色、核心操作与错料、缺料、超领、待检品混放等异常场景。", "Walked the end-to-end receiving-to-stocktaking flow, mapping four user roles, core actions, and exceptions including wrong items, shortages, over-issuing, and mixed pending-inspection stock."),
-          t("主导物料编码、库位编码（库区–货架–层–位）和物料分类体系设计，推动历史散乱物料完成一次性梳理与编码。", "Designed material codes, location codes (zone–rack–level–position), and the material taxonomy, then drove cleanup and coding of legacy stock."),
-          t("输出 PRD、流程图、状态说明和页面原型，覆盖出入库、移库、盘点、库存查询、安全库存预警、操作日志和权限控制；确定条码方案并将批次全流程追溯移出一期。", "Produced the PRD, flows, state definitions, and prototypes for stock movements, stocktaking, lookup, alerts, logs, and permissions; aligned the barcode approach and moved full batch traceability out of phase one."),
-          t("主导核心流程测试、验收、试用和培训，上线后驻场跟进，简化高频出入库路径并增加错扫提醒。", "Led core-flow testing, acceptance, trials, and training, then followed up on site to simplify frequent stock movements and add wrong-scan alerts.")
+          t("调研物料存放、领用、归还及盘点流程，识别物料、库位、库存和流转记录缺少统一关联的核心问题。", "Researched storage, issue, return, and stocktaking flows and identified the missing unified relationship among materials, locations, inventory, and movement records."),
+          t("结合业务风险与 2 名研发资源，优先建设物料台账、库位、出入库、库存查询和盘点能力，并补充退库、缺料预警及权限管理。", "With two engineers and explicit business-risk constraints, prioritized material ledgers, locations, stock movements, inventory search, and stocktaking, then added returns, shortage alerts, and permissions."),
+          t("设计物料、库位、库存和操作记录的数据关系，明确入库、领用、归还、移库及盘点差异处理规则。", "Designed the data relationships among materials, locations, inventory, and operation records, with rules for receipt, issue, return, transfer, and stocktaking differences."),
+          t("协调研发完成开发、测试和客户上线，推动历史物料及库位数据治理，并通过仓库进出时间登记表验证上线效果。", "Coordinated development, testing, and client launch; governed legacy material and location data and verified results through warehouse entry and exit time records.")
         ],
         impact: [
-          t("按期交付并通过内部验收，覆盖 5 个核心模块，完成 20 种物料的编码与库位规范化，替代原有纸质台账。", "Delivered on schedule and passed internal acceptance, covering five core modules and standardizing codes and locations for 20 material types while replacing paper ledgers."),
-          t("员工平均找料时间由约 30 分钟缩短至 3 分钟内；月度盘点投入由 3 人降至 1 人。", "Cut average material-search time from ~30 minutes to under 3 and reduced monthly stocktaking staffing from three people to one."),
-          t("月均缺料停线或紧急采购由 5 次降至 1 次；组织培训 3 场，推动修复缺陷 10 个。", "Reduced monthly shortage-related line stops or emergency purchases from five to one; ran three training sessions and drove fixes for 10 defects.")
+          t("核心仓储流程完成上线。", "Launched the core warehouse workflows."),
+          t("根据上线初期连续半个月统计，物料平均查找时间由约 30 分钟缩短至 3 分钟，月度盘点投入由约 3 人减少至 1 人。", "During the first half-month after launch, average material-search time fell from ~30 minutes to 3, and monthly stocktaking staffing dropped from about three people to one.")
         ]
       }
     ].map((project, index) => ({
@@ -1766,17 +1833,23 @@ class Component extends DCLogic {
       indexLabel: String(index + 1).padStart(2, "0")
     }));
 
-    const styledMessages = messages.map((m) => ({
-      content: m.content,
-      justify: m.role === "user" ? "flex-end" : "flex-start",
-      radius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
-      // The user's own words carry the sapphire light; the agent replies on a
-      // quiet raised surface. The `accent` prop's near-black default would be
-      // invisible against the dark panel, so the bubble no longer uses it.
-      bg: m.role === "user" ? "#8fc2ff" : "rgba(244,241,234,0.06)",
-      color: m.role === "user" ? "#0c0c0f" : "rgba(244,241,234,0.82)",
-      shadow: m.role === "user" ? "0 6px 18px rgba(40,73,124,0.45)" : "none"
-    }));
+    const styledMessages = messages.map((m) => {
+      const actions = m.role === "agent" && m.question ? this.chatReferences(m.question, m.content) : [];
+      return {
+        content: m.content,
+        justify: m.role === "user" ? "flex-end" : "flex-start",
+        radius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+        // The user's own words carry the sapphire light; the agent replies on a
+        // quiet raised surface. The `accent` prop's near-black default would be
+        // invisible against the dark panel, so the bubble no longer uses it.
+        bg: m.role === "user" ? "#8fc2ff" : "rgba(244,241,234,0.06)",
+        color: m.role === "user" ? "#0c0c0f" : "rgba(244,241,234,0.82)",
+        shadow: m.role === "user" ? "0 6px 18px rgba(40,73,124,0.45)" : "none",
+        actions,
+        actionsVisible: actions.length > 0,
+        referencesLabel: t("相关资料", "Related sources")
+      };
+    });
 
     const suggestionTexts = [
       t("一分钟了解他", "One-minute intro"),

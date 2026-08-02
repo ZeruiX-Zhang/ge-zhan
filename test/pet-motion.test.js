@@ -75,6 +75,26 @@ test("switching action sprites cross-fades instead of swapping instantly", () =>
   assert.match(source, /petImage\.setAttribute\("src", next\.src\)/);
 });
 
+test("pose changes use a staged settle instead of a flat dissolve", () => {
+  const enter = keyframeBody("pet-pose-enter");
+  const leave = keyframeBody("pet-pose-leave");
+  assert.match(enter, /scale:/);
+  assert.match(enter, /translate:/);
+  assert.doesNotMatch(enter, /opacity:/, "the live sprite must remain visible");
+  assert.match(leave, /opacity:/);
+  assert.match(leave, /scale:/);
+  assert.match(source, /pet-pose-enter 460ms/);
+  assert.match(source, /pet-pose-leave 460ms/);
+});
+
+test("rapid pose changes restart one clean transition", () => {
+  assert.match(source, /ghost\.classList\.remove\("pet-pose-leave"\)/);
+  assert.match(source, /petImage\.classList\.remove\("pet-pose-enter"\)/);
+  assert.match(source, /ghost\.classList\.add\("pet-pose-leave"\)/);
+  assert.match(source, /petImage\.classList\.add\("pet-pose-enter"\)/);
+  assert.doesNotMatch(source, /ghost\.style\.transition/);
+});
+
 test("all seven sprites share one canvas, so no per-state scale patch remains", () => {
   // scripts/build-pet-sprites.mjs places every pose on the same 512² canvas at
   // a fixed height — that is what the old scale:0.74 patch compensated for.

@@ -57,8 +57,8 @@ test("portfolio uses the motion-inspired visual hierarchy", () => {
   assert.match(source, /class="project-grid"/);
   assert.match(source, /class="project-card motion-reveal treasure-surface"/);
   assert.match(source, /title: t\("仓储管理系统"/);
-  assert.match(source, /平均找料时间由约 30 分钟缩短至 3 分钟内/);
-  assert.doesNotMatch(source, /维修与试机环节产能优化|核心配件自产化/);
+  assert.match(source, /物料平均查找时间由约 30 分钟缩短至 3 分钟/);
+  assert.doesNotMatch(source, /维修与试机环节产能优化|核心配件自产化|克运物流安全管理平台/);
   assert.match(source, /class="article-grid"/);
   assert.match(source, /class="article-card article-link motion-reveal treasure-surface"/);
   assert.match(source, /class="treasure-light" aria-hidden="true"/);
