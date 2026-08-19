@@ -56,13 +56,23 @@ test("portfolio uses the motion-inspired visual hierarchy", () => {
   assert.match(source, /src="media\/meteor-impact-hero\.jpg"/);
   assert.match(source, /class="project-grid"/);
   assert.match(source, /class="project-card motion-reveal treasure-surface"/);
-  assert.match(source, /title: t\("仓储管理系统"/);
-  assert.match(source, /物料平均查找时间由约 30 分钟缩短至 3 分钟/);
-  assert.doesNotMatch(source, /维修与试机环节产能优化|核心配件自产化|克运物流安全管理平台/);
+  assert.match(source, /title: t\("跨境电商 AI 客服与售后 Agent"/);
+  assert.match(source, /title: t\("Amazon Listing 内容生产 Copilot"/);
+  assert.match(source, /AI Eligible 解决率约 75%/);
+  assert.match(source, /单 SKU 核心内容准备时间由约 90 分钟降至约 23 分钟/);
+  assert.doesNotMatch(source, /仓储管理系统|深圳嘉航|武警湖北总队/);
   assert.match(source, /class="article-grid"/);
   assert.match(source, /class="article-card article-link motion-reveal treasure-surface"/);
   assert.match(source, /class="treasure-light" aria-hidden="true"/);
   assert.match(source, /document\.addEventListener\("pointermove", this\._onTreasurePointerMove/);
   assert.match(source, /document\.removeEventListener\("pointermove", this\._onTreasurePointerMove/);
   assert.match(source, /class="contact-footer/);
+});
+
+test("portfolio resume content matches the latest supplied resume", () => {
+  assert.match(source, /长沙佳标电子科技有限公司 · AI 产品经理/);
+  assert.match(source, /2021\.08 — 2024\.09/);
+  assert.match(source, /产品经理 → AI 产品经理/);
+  assert.match(source, /整票一次通过率约 63%/);
+  assert.match(source, /同类项目交付周期由约 1 个月缩短至 2 周/);
 });

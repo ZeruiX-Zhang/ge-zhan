@@ -1363,8 +1363,8 @@ class Component extends DCLogic {
     const has = (...keys) => keys.some((k) => q.includes(k.toLowerCase()));
     if (has("履历", "经历", "career", "工作")) {
       return this.t(
-        "根据网站中的「职业履历」，张若磐的经历是：\n· 2024.05 — 2026.06｜维特联合（北京）科技发展公司（广州分公司）· AI 产品经理\n· 2023.10 — 2024.05｜深圳嘉航电液伺服阀技术有限公司 · 产品经理\n· 2021.09 — 2023.09｜武警湖北总队 · 义务兵\n· 2020.11 — 2021.05｜京东科技 · 产品助理（实习）",
-        "Career:\n· 2024.05 — 2026.06 | Weite United (Beijing) Technology, Guangzhou Branch · AI Product Manager\n· 2023.10 — 2024.05 | Shenzhen Jiahang Servo Valve · Product Manager\n· 2021.09 — 2023.09 | Hubei Armed Police Corps · Enlisted\n· 2020.11 — 2021.05 | JD Technology · Product Assistant Intern\n\nSee the Career section."
+        "根据网站中的「职业履历」，张若磐的经历是：\n· 2024.09 — 2026.07｜长沙佳标电子科技有限公司 · AI 产品经理\n· 2021.08 — 2024.09｜维特联合（北京）科技发展公司 · 产品经理 → AI 产品经理\n· 2020.11 — 2021.05｜京东科技 · 产品助理（实习）",
+        "Career:\n· 2024.09 — 2026.07 | Changsha Jiabiao Electronics · AI Product Manager\n· 2021.08 — 2024.09 | Weite United (Beijing) Technology · Product Manager → AI Product Manager\n· 2020.11 — 2021.05 | JD Technology · Product Assistant Intern\n\nSee the Career section."
       );
     }
     if (has("demo")) {
@@ -1381,20 +1381,20 @@ class Component extends DCLogic {
     }
     if (has("一分钟", "one minute")) {
       return this.t(
-        "结合他的职业履历与三个项目案例来看：张若磐有 2 年 AI 产品经理经验，负责物流单证智能识别（字段准确率约 70%→90%+，人工操作约 30 分钟→5 分钟内）与企业级 RAG 知识库问答（标准问题自动解决率约 60%）；此前负责仓储管理系统，将物料平均查找时间由约 30 分钟缩短至 3 分钟。",
-        "One-minute intro: Two years as an AI Product Manager. Delivered intelligent document processing (field accuracy ~70%→90%+, manual work ~30 minutes→under 5, ~¥20K net monthly savings per client), enterprise RAG Q&A (~60% auto-resolution for standard questions), and a warehouse system that cut average material-search time from ~30 minutes to 3."
+        "结合他的职业履历与四个 AI 项目案例来看：张若磐有近 5 年产品经验、近 3 年 AI 产品经验，覆盖跨境电商与物流供应链。跨境电商客服 Agent 将 AHT 由约 8 分钟降至约 3 分钟，AI Eligible 解决率约 75%；Listing Copilot 将单 SKU 内容准备时间由约 90 分钟降至约 23 分钟；物流单据字段准确率提升至 90%+。",
+        "One-minute intro: Nearly five years in product and nearly three in AI product work across cross-border e-commerce and logistics. His support Agent cut AHT from ~8 to ~3 minutes with a ~75% AI Eligible resolution rate; the Listing Copilot cut per-SKU content preparation from ~90 to ~23 minutes; and the logistics document platform reached 90%+ field accuracy."
       );
     }
     if (has("面试", "interview")) {
       return this.t(
-        "从「物流单证智能识别」和「RAG 知识库问答」两个项目看，他值得面试的原因是：\n· 能基于准确率、成本、时延、数据条件和业务风险进行 AI 方案横评与 ROI 取舍\n· 设计 150 份真实单据评估集，并推动 OCR＋大模型抽取切换至端到端多模态\n· 建立人机协同、异常治理、Bad Case 回传与数据反馈闭环，单证方案完成 3 家企业客户验收",
-        "Why interview him:\n· Evaluates AI options through accuracy, cost, latency, data conditions, business risk, and ROI\n· Designed a 150-document evaluation set and moved from OCR + LLM extraction to end-to-end multimodal processing\n· Built human-in-the-loop, exception, bad-case, and feedback mechanisms; the document solution passed acceptance at three enterprise clients"
+        "从跨境电商客服 Agent、Listing Copilot 与多模态单据项目看，他值得面试的原因是：\n· 能判断 AI Eligible 边界，并在自动处理、Copilot 与强制转人工之间设计可控流程\n· 用真实样本、任务成功率、自动化率、P95 延迟与调用成本驱动迭代\n· 有从 OCR 切换至端到端多模态的真实路线决策记录，并将方案复用至 3 家企业客户",
+        "Why interview him:\n· Defines AI Eligible boundaries and designs controlled flows across automation, Copilot assistance, and mandatory human handoff\n· Drives iteration with real samples, task success, automation, P95 latency, and call cost\n· Has a documented OCR-to-multimodal route decision and standardized the resulting solution for three enterprise clients"
       );
     }
     if (has("成功", "successful")) {
       return this.t(
-        "结合「物流单证智能识别与自动填充系统」项目来看，这是目前公开案例中结果最完整的一个：他把模糊的效率诉求转化为「批量上传—AI 预填—人工确认—数据入库」链路，并基于横向评测推动 OCR＋大模型抽取切换至端到端多模态。最终字段准确率约 70%→90%+，人工操作约 30 分钟→5 分钟内，3 家企业客户完成验收。",
-        "Most successful project: AI Logistics Document Recognition & Auto-fill.\nTranslated a vague efficiency request into batch upload → AI pre-fill → human confirmation → commit, and used comparative evaluation to move from OCR + LLM extraction to end-to-end multimodal processing. Field accuracy rose from ~70% to 90%+, manual work fell from ~30 minutes to under 5, and three enterprise clients accepted the system."
+        "若按任务规模与指标完整度看，跨境电商 AI 客服与售后 Agent 是代表性很强的案例：首期覆盖 9 名客服、日均 350–400 条咨询，基于 1,000+ 条真实工单建立评测集，并设计 RAG + Agent + Tool Calling 与失败转人工链路。上线后客服 AHT 由约 8 分钟降至约 3 分钟，AI Eligible 解决率约 75%，整体自动化率约 50%。",
+        "Judged by workload and metric coverage, the Cross-border E-commerce Support Agent is a strong representative case. It initially served nine agents handling 350–400 daily inquiries, used an evaluation set of 1,000+ real tickets, and combined RAG, Agent, Tool Calling, and human fallback. AHT fell from ~8 to ~3 minutes, AI Eligible resolution reached ~75%, and overall automation reached ~50%."
       );
     }
     if (has("失败", "fail")) {
@@ -1405,26 +1405,26 @@ class Component extends DCLogic {
     }
     if (has("项目", "project", "案例")) {
       return this.t(
-        "根据网站中的「AI 项目案例」，目前公开了三个完整项目：\n· 物流单证智能识别与自动填充系统（字段准确率约 70%→90%+）\n· 系统操作知识库问答系统 RAG（标准问题自动解决率约 60%）\n· 仓储管理系统（物料平均查找时间约 30 分钟→3 分钟）",
-        "Projects:\n· AI Logistics Document Recognition & Auto-fill (field accuracy ~70%→90%+)\n· RAG Knowledge-base Q&A (~60% auto-resolution for standard questions)\n· Warehouse Management System (average material-search time ~30 minutes→3)\n\nSee the Projects section."
+        "根据网站中的「AI 项目案例」，目前公开了四个完整项目：\n· 跨境电商 AI 客服与售后 Agent（AI Eligible 解决率约 75%）\n· Amazon Listing 内容生产 Copilot（一次审核通过率约 78%）\n· 物流履约智能受理平台（单据字段准确率 90%+）\n· 企业智能服务平台可信知识问答（标准问题自动解决率约 60%）",
+        "Projects:\n· Cross-border E-commerce Support Agent (~75% AI Eligible resolution)\n· Amazon Listing Content Copilot (~78% first-pass approval)\n· Intelligent Logistics Intake Platform (90%+ document field accuracy)\n· Trusted Enterprise Knowledge Q&A (~60% auto-resolution for standard questions)\n\nSee the Projects section."
       );
     }
     if (has("优势", "strength", "擅长")) {
       return this.t(
-        "结合「物流单证智能识别」与「RAG 知识库问答」两个项目来看，他的突出优势是把真实业务问题转化为可交付的 AI 产品，并用评测体系、风险机制和 ROI 约束方案。对应结果是：单证字段准确率由约 70% 提升至 90%+，RAG 标准问题自动解决率约 60%。",
-        "His main strength is turning real business problems into shippable AI products while constraining decisions with evaluation, risk controls, and ROI. Document field accuracy improved from ~70% to 90%+, and the RAG system reached ~60% auto-resolution for standard questions."
+        "结合跨境电商与物流供应链项目来看，他的突出优势有三点：判断 AI 场景与技术路线、用真实评测集和分层 Bad Case 归因控制质量，以及把权限、版本、人工兜底、工具调用、UAT 和灰度上线纳入企业交付。代表方案已复用至 3 家外部客户，同类项目交付周期缩短约 50%。",
+        "Across cross-border e-commerce and logistics, his main strengths are AI use-case and technical-route judgment, quality control through real evaluation sets and layered bad-case attribution, and enterprise delivery covering permissions, versions, human fallback, tool calls, UAT, and staged rollout. A representative solution was reused for three external clients, cutting similar delivery cycles by about 50%."
       );
     }
     if (has("agent")) {
       return this.t(
-        "结合他负责的「系统操作知识库问答系统（RAG）」项目来看，他做 Agent 产品会先收敛高频、可验证的任务边界，再设计操作查询、界面引导和历史问题检索；按风险分级配置权限与人工兜底，并通过评估集、Bad Case 归因和反馈闭环持续优化。",
-        "His current work suggests an Agent approach that starts with frequent, verifiable tasks; adds operational lookup, UI guidance, and history search; then uses risk-tiered permissions, human fallback, evaluation sets, and bad-case feedback loops."
+        "结合他负责的「跨境电商 AI 客服与售后 Agent」来看，他会先定义 AI Eligible 边界，把场景分为自动处理、Copilot 辅助和强制转人工；再串联意图识别、问题分类、知识检索、回答生成与工具调用，并用 Schema、风险分级、人工兜底和 1,000+ 条真实工单评测集持续迭代。",
+        "His support Agent work starts by defining AI Eligible boundaries across automation, Copilot assistance, and mandatory human handoff. It then connects intent detection, issue classification, retrieval, generation, and tool calls, with schemas, risk tiers, fallback rules, and an evaluation set of 1,000+ real tickets."
       );
     }
     if (has("rag")) {
       return this.t(
-        "结合他负责的「系统操作知识库问答系统（RAG）」项目来看，他并不把 RAG 只当作“检索＋生成”，而是把重点放在多租户知识架构、分类与版本权限治理、混合检索、元数据过滤、重排序、来源引用和风险路由上；再通过覆盖召回、答案、风险判断及工单字段的分层评测与 Bad Case 归因持续优化。这个项目最终将标准问题自动解决率提升到约 60%，重复咨询下降约 50%。",
-        "His RAG work covers multi-tenant knowledge architecture, classification, version and permission governance, hybrid retrieval, metadata filtering, reranking, citations, and risk routing, improved through layered evaluation and bad-case attribution."
+        "结合他负责的「企业智能服务平台 — 可信知识问答」来看，他并不把 RAG 只当作“检索＋生成”：项目基于约 1,000 页业务文档及 550 条历史咨询，定义 Chunk / Metadata、客户 / 角色 / 产品版本三级权限、知识更新和证据不足转人工机制，并按 Retrieval / Ranking / Generation / Knowledge 分层定位 Bad Case。首期标准问题自动解决率约 60%，重复咨询量下降约 50%。",
+        "His Trusted Enterprise Knowledge Q&A work treats RAG as more than retrieval plus generation. Built on ~1,000 pages of business documents and 550 historical inquiries, it defines Chunk/Metadata strategy, three-level client/role/product-version permissions, knowledge updates, insufficient-evidence handoff, and layered bad-case analysis across Retrieval, Ranking, Generation, and Knowledge. Initial standard-question auto-resolution reached ~60%, while repeat inquiries fell ~50%."
       );
     }
     if (has("离开", "leave", "离职")) {
@@ -1615,9 +1615,10 @@ class Component extends DCLogic {
       refs.push({ target, label: this.t(zh, en) });
     };
 
+    if (/客服|售后|agent|aht|eligible|自动化/.test(text)) add("project-support", "查看依据 · 客服 Agent", "Source · Support Agent");
+    if (/listing|内容生产|sku|运营|审核/.test(text)) add("project-listing", "查看依据 · Listing Copilot", "Source · Listing Copilot");
     if (/rag|知识库|检索|多租户/.test(text)) add("project-rag", "查看依据 · RAG 项目", "Source · RAG project");
-    if (/单证|ocr|多模态|识别|最成功/.test(text)) add("project-docs", "查看依据 · 单证项目", "Source · Document AI project");
-    if (/仓储|物料|找料|盘点/.test(text)) add("project-warehouse", "查看依据 · 仓储项目", "Source · Warehouse project");
+    if (/单证|ocr|多模态|识别/.test(text)) add("project-docs", "查看依据 · 单证项目", "Source · Document AI project");
     if (/履历|经历|career|工作/.test(text)) add("experience", "查看职业履历", "View career");
     if (/文章|观点|知乎|公众号|article|研究/.test(text)) add("articles", "查看相关文章", "View related writing");
     if (/联系|邮箱|email|contact/.test(text)) add("contact", "查看联系方式", "View contact");
@@ -1665,62 +1666,47 @@ class Component extends DCLogic {
       onClick: () => this.openCopyDialog(item)
     }));
     const heroMetrics = [
-      { value: "2年", label: t("AI 产品负责人经验", "AI Product Lead experience") },
-      { value: "90%+", label: t("单证识别准确率", "Document accuracy") },
-      { value: "60%", label: t("知识问答自动解决率", "Knowledge auto-resolution") },
-      { value: "30→3分", label: t("仓库平均找料", "Warehouse material search") }
+      { value: t("近5年", "Nearly 5 yrs"), label: t("产品经验", "Product experience") },
+      { value: t("近3年", "Nearly 3 yrs"), label: t("AI 产品经验", "AI product experience") },
+      { value: "75%", label: t("AI Eligible 解决率", "AI Eligible resolution") },
+      { value: "90%+", label: t("单证字段准确率", "Document field accuracy") }
     ];
 
     const experiences = [
       {
-        period: "2024.05 — 2026.06",
-        title: t("维特联合（北京）科技发展公司（广州分公司）· AI 产品经理", "Weite United (Beijing) Technology, Guangzhou Branch · AI Product Manager"),
+        period: "2024.09 — 2026.07",
+        title: t("长沙佳标电子科技有限公司 · AI 产品经理", "Changsha Jiabiao Electronics · AI Product Manager"),
         body: t(
-          "负责物流单证智能识别与自动填充系统、系统操作知识库问答系统（RAG）的需求转译、方案决策、评测验收、风险治理与交付复用。",
-          "Owned requirements translation, solution decisions, evaluation, risk controls, delivery, and reuse for intelligent logistics-document processing and a RAG system-operations knowledge base."
+          "面向 Amazon 等海外渠道的跨境电商业务，负责客服售后、Listing 内容生产等内部 AI 应用的场景评估、方案设计、评测验收与上线迭代。",
+          "Owned use-case evaluation, solution design, acceptance testing, and release iteration for internal AI applications in customer support and Amazon Listing content production."
         ),
         responsibilities: [
-          t("调研客户单据处理流程、业务量及异常场景，梳理多类物流单证、核心字段和 7 个系统界面的映射关系，将模糊诉求转化为完整产品链路。", "Researched client document workflows, volume, and exceptions; mapped document types and core fields to seven system screens and translated a vague request into a complete product flow."),
-          t("设计 150 份真实单据评估集与字段级准确率口径；基于横向评测推动 OCR＋大模型抽取切换至端到端多模态，并建议暂缓模型微调。", "Designed a 150-document evaluation set and field-level accuracy metric; used comparative evaluation to move from OCR + LLM extraction to end-to-end multimodal processing and recommended deferring fine-tuning."),
-          t("建立面向 11 家客户的多租户知识架构，设计混合检索、元数据过滤、重排序、来源引用、风险路由与分层评测体系。", "Built a multi-tenant knowledge architecture for 11 clients, with hybrid retrieval, metadata filtering, reranking, citations, risk routing, and layered evaluation.")
+          t("定义客服问题分类与 AI Eligible 边界，划分 AI 自动处理、Copilot 辅助与强制转人工场景，并设计 RAG + Agent + Tool Calling 链路。", "Defined support issue categories and AI Eligible boundaries across automation, Copilot assistance, and mandatory handoff, then designed a RAG + Agent + Tool Calling flow."),
+          t("基于 1,000+ 条真实工单建立评测集，按 Retrieval / Generation / Knowledge / Tool 分层归因，跟踪解决率、自动化率、AHT、P95 延迟与调用成本。", "Built an evaluation set from 1,000+ real tickets, attributed failures across Retrieval, Generation, Knowledge, and Tool layers, and tracked resolution, automation, AHT, P95 latency, and call cost."),
+          t("设计 LLM + RAG + Workflow 的 Listing 内容链路，通过结构化 Prompt / Schema、商品事实约束与审核规则控制规格幻觉和多语言一致性。", "Designed an LLM + RAG + Workflow pipeline for Listing content, using structured prompts, schemas, product-fact constraints, and review rules to control specification hallucinations and multilingual consistency.")
         ],
         results: [
-          t("物流单证字段准确率由约 70% 提升至 90% 以上，人工操作由约 30 分钟缩短至 5 分钟以内；同一核心架构完成 3 家企业客户验收。", "Improved logistics-document field accuracy from ~70% to 90%+, cut manual work from ~30 minutes to under 5, and completed acceptance for three enterprise clients on one core architecture."),
-          t("按实际业务量及模型调用成本测算，单客户月均净节省约 2 万元。", "Based on actual volume and model-call costs, net savings averaged about ¥20K per client per month."),
-          t("RAG 平均响应由约半小时缩短至分钟级，标准问题自动解决率约 60%，重复咨询下降约 50%，释放 5 名客服的重复检索与基础答疑成本。", "Cut average RAG response time from about half an hour to minutes, reached ~60% auto-resolution for standard questions, reduced repeat inquiries by ~50%, and freed five support staff from repetitive lookup and basic Q&A.")
+          t("客服 AHT 由约 8 分钟降至约 3 分钟，AI Eligible 解决率约 75%，整体自动化率约 50%；AI 首答 P95 约 4.8 秒。", "Reduced support AHT from ~8 to ~3 minutes, reached ~75% AI Eligible resolution and ~50% overall automation, with ~4.8-second P95 first-response latency."),
+          t("单 SKU 核心内容准备时间由约 90 分钟降至约 23 分钟，无需结构性重写即可进入发布审核的任务占比约 78%。", "Cut core per-SKU content preparation from ~90 to ~23 minutes; ~78% of tasks entered publication review without structural rewrites."),
+          t("客服 Agent 与 Listing Copilot 的意图、知识、事实约束层和模板均按可复用方式沉淀，支持新增机型、SKU 与站点。", "Standardized intents, knowledge, fact constraints, and templates across the support Agent and Listing Copilot for reuse with new models, SKUs, and marketplaces.")
         ]
       },
       {
-        period: "2023.10 — 2024.05",
-        title: t("深圳嘉航电液伺服阀技术有限公司 · 产品经理", "Shenzhen Jiahang Electro-hydraulic Servo Valve · Product Manager"),
+        period: "2021.08 — 2024.09",
+        title: t("维特联合（北京）科技发展公司 · 产品经理 → AI 产品经理", "Weite United (Beijing) Technology · Product Manager → AI Product Manager"),
         body: t(
-          "面向仓库物品类型复杂、人工台账与经验管理带来的查找、记录和缺料问题，在有限研发资源下建设轻量化仓储管理系统。",
-          "Built a lightweight warehouse-management system with limited engineering resources to address slow material search, incomplete records, and late shortage discovery caused by manual ledgers and experience-based operations."
+          "面向码头、堆场、供应链与仓储客户提供物流数字化产品和项目交付；2023.08 起转向 AI 产品方向，主导多模态单据理解与可信知识问答两个重点项目。",
+          "Delivered logistics digital products for terminal, yard, supply-chain, and warehouse clients; moved into AI product work in 2023.08 and led multimodal document understanding and trusted knowledge Q&A projects."
         ),
         responsibilities: [
-          t("调研物料存放、领用、归还及盘点流程，识别物料、库位、库存和流转记录缺少统一关联的核心问题。", "Researched storage, issue, return, and stocktaking flows and identified the missing unified relationship among materials, locations, inventory, and movement records."),
-          t("结合业务风险与 2 名研发资源，优先建设物料台账、库位、出入库、库存查询和盘点能力，并补充退库、缺料预警及权限管理。", "With two engineers and explicit business-risk constraints, prioritized material ledgers, locations, stock movements, inventory search, and stocktaking, then added returns, shortage alerts, and permissions."),
-          t("设计物料、库位、库存和操作记录的数据关系，明确入库、领用、归还、移库及盘点差异处理规则。", "Designed the data relationships among materials, locations, inventory, and operation records, with rules for receipt, issue, return, transfer, and stocktaking differences."),
-          t("协调研发完成开发、测试和客户上线，推动历史物料及库位数据治理，并通过仓库进出时间登记表验证上线效果。", "Coordinated development, testing, and client launch; governed legacy material and location data and verified results through warehouse entry and exit time records.")
+          t("作为单据项目 Owner 负责需求分析、技术路线、产品方案、评测标准、研发推进、UAT 与客户交付；组织 10 家客户、150 份真实单据建立评测集。", "As document-project owner, led requirements, technical route, solution design, evaluation, engineering delivery, UAT, and client rollout; built an evaluation set from 150 real documents across 10 clients."),
+          t("负责 RAG 产品方案、评测体系、灰度策略与迭代，基于约 1,000 页业务文档及 550 条历史咨询构建企业知识库。", "Owned the RAG product solution, evaluation system, staged rollout, and iteration for a knowledge base built from ~1,000 pages of business documents and 550 historical inquiries."),
+          t("将库存、货位、任务、巡检及权限等高频需求沉淀为公共产品能力，支撑物流供应链多客户数字化交付。", "Standardized inventory, location, task, inspection, and permission needs into shared capabilities for multi-client logistics delivery.")
         ],
         results: [
-          t("核心仓储流程完成上线。", "Launched the core warehouse workflows."),
-          t("根据上线初期连续半个月统计，物料平均查找时间由约 30 分钟缩短至 3 分钟，月度盘点投入由约 3 人减少至 1 人。", "During the first half-month after launch, average material-search time fell from ~30 minutes to 3, and monthly stocktaking staffing dropped from about three people to one.")
-        ]
-      },
-      {
-        period: "2021.09 — 2023.09",
-        title: t("武警湖北总队 · 义务兵", "Hubei Armed Police Corps · Enlisted Service"),
-        body: t(
-          "在高压、低容错环境中执行任务与标准化流程复盘，负责班组协调、信息传达与进度跟进；获「四有」优秀个人，射击考核前三、体能考核全 A。",
-          "Executed missions and process reviews in a high-pressure, low-tolerance environment; coordinated squad operations and reporting. Named an outstanding soldier; top-3 marksmanship, all-A fitness."
-        ),
-        responsibilities: [
-          t("参与日常训练计划、任务安排与执行跟进，协助班组人员协调、纪律监督、任务分配和结果反馈。", "Supported daily training plans, mission scheduling, squad coordination, discipline, task allocation, and result reporting."),
-          t("负责集体任务中的信息传达、进度跟进与标准化流程复盘，在高压、严肃、低容错环境下保持稳定输出。", "Handled communication, progress tracking, and standardized reviews while maintaining reliable execution in a high-pressure, low-tolerance environment.")
-        ],
-        results: [
-          t("完成两年服役，获评「四有」优秀个人。", "Completed two years of service and was recognized as a Four-Haves outstanding individual.")
+          t("单据字段准确率由约 60%–70% 提升至 90%+，整票一次通过率约 63%，单票录入及复核时间由约 30 分钟降至 13 分钟。", "Raised document field accuracy from ~60%–70% to 90%+, achieved ~63% whole-document first-pass approval, and cut entry plus review from ~30 to 13 minutes per shipment."),
+          t("多模态方案复用至 3 家企业客户，同类项目交付周期由约 1 个月缩短至 2 周。", "Reused the multimodal solution for three enterprise clients and cut similar delivery cycles from ~one month to two weeks."),
+          t("可信知识问答首期标准问题自动解决率约 60%，重复咨询量下降约 50%。", "Trusted knowledge Q&A reached ~60% initial auto-resolution for standard questions and reduced repeat inquiries by ~50%.")
         ]
       },
       {
@@ -1740,72 +1726,92 @@ class Component extends DCLogic {
     ];
 
     const projectMetrics = [
-      { metric: "90%+", metricLabel: t("识别准确率", "Recognition accuracy"), accent: "#8fc2ff" },
-      { metric: "60%", metricLabel: t("自动解决率", "Auto-resolution"), accent: "#7fe3dc" },
-      { metric: "30→3分", metricLabel: t("平均找料时间", "Average material search"), accent: "#a3e3c2" }
+      { metric: "75%", metricLabel: t("AI Eligible 解决率", "AI Eligible resolution"), accent: "#8fc2ff" },
+      { metric: "78%", metricLabel: t("一次审核通过率", "First-pass approval"), accent: "#7fe3dc" },
+      { metric: "90%+", metricLabel: t("字段准确率", "Field accuracy"), accent: "#c4b5f5" },
+      { metric: "60%", metricLabel: t("自动解决率", "Auto-resolution"), accent: "#a3e3c2" }
     ];
     const projectItems = [
       {
-        anchor: "project-docs",
-        period: "2025.05 — 2026.06",
+        anchor: "project-support",
+        period: "2024.09 — 2026.07",
         role: t("AI 产品经理", "AI Product Manager"),
-        title: t("物流单证智能识别与自动填充系统", "AI Logistics Document Recognition & Auto-fill"),
+        title: t("跨境电商 AI 客服与售后 Agent", "Cross-border E-commerce Support Agent"),
         summary: t(
-          "将客户「提升单据处理效率」的模糊需求转化为「批量上传 → AI 预填 → 人工确认 → 数据入库」完整产品链路。字段准确率由约 70% 提升至 90% 以上，人工操作时长由约 30 分钟缩短至 5 分钟以内；同一核心架构完成 3 家企业客户验收。",
-          "Translated a vague document-efficiency request into batch upload → AI pre-fill → human confirmation → commit. Field accuracy rose from ~70% to 90%+, manual work fell from ~30 minutes to under 5, and three enterprise clients accepted the same core architecture."
+          "面向产品使用、设备连接、驱动安装、打印异常、物流查询及退换货等高频咨询，定义 AI Eligible 边界并搭建 RAG + Agent + Tool Calling 链路。首期覆盖 9 名客服、日均 350–400 条咨询。",
+          "Defined AI Eligible boundaries and built a RAG + Agent + Tool Calling flow for frequent product-use, device, driver, printing, logistics, and returns inquiries, initially serving nine agents and 350–400 daily inquiries."
         ),
         work: [
-          t("调研客户单据处理流程、业务量及异常场景，梳理多类物流单证、核心字段和 7 个系统界面的映射关系。", "Researched client document workflows, volume, and exceptions and mapped document types and core fields to seven system screens."),
-          t("设计 150 份真实单据评估集，覆盖手写体、印章遮挡、低清晰度等困难场景；定义格式归一后的字段级准确率。", "Designed a 150-document evaluation set covering handwriting, stamp occlusion, and low-resolution cases, with normalized field-level accuracy."),
-          t("针对 OCR＋大模型抽取的准确率瓶颈，基于横向评测推动切换至端到端多模态；综合样本量、微调成本、交付周期与收益，建议暂缓微调。", "Used comparative evaluation to move from OCR + LLM extraction to end-to-end multimodal processing and recommended deferring fine-tuning based on sample size, cost, timeline, and expected returns."),
-          t("设计全字段人工确认、识别失败转人工录入、未经确认不得入库及人工修改结果回传机制，并沉淀字段模板、评测口径与交付流程。", "Designed full-field human confirmation, manual fallback on failure, no commit before confirmation, and edit feedback, then standardized field templates, evaluation criteria, and delivery flows.")
+          t("划分 AI 自动处理、Copilot 辅助与强制转人工三类场景，负责 Schema、置信度 / 风险分级与兜底规则。", "Separated use cases into AI automation, Copilot assistance, and mandatory human handoff, with schemas, confidence/risk tiers, and fallback rules."),
+          t("定义意图识别 → SKU / 问题类型判断 → 知识检索 → 回答生成 → 售后工具调用 → 失败转人工的完整链路。", "Defined the full flow from intent detection and SKU/issue classification through retrieval, answer generation, support tool calls, and human fallback."),
+          t("基于 1,000+ 条真实工单建立评测集，按 Retrieval / Generation / Knowledge / Tool 分层归因，跟踪解决率、自动化率、AHT、P95 延迟与调用成本。", "Built an evaluation set from 1,000+ real tickets, attributed failures across Retrieval, Generation, Knowledge, and Tool layers, and tracked resolution, automation, AHT, P95 latency, and call cost.")
         ],
         impact: [
-          t("字段准确率由约 70% 提升至 90% 以上，人工操作时长由约 30 分钟缩短至 5 分钟以内。", "Improved field accuracy from ~70% to 90%+ and cut manual work from ~30 minutes to under 5."),
-          t("基于同一核心架构完成 3 家企业客户验收，交付周期由首家约 1 个月缩短至第三家约半个月。", "Completed acceptance for three enterprise clients on one core architecture, reducing delivery time from about one month for the first to about half a month for the third."),
-          t("按实际业务量及模型调用成本测算，单客户月均净节省约 2 万元。", "Based on actual volume and model-call costs, net savings averaged about ¥20K per client per month.")
+          t("客服 AHT 由约 8 分钟降至约 3 分钟；AI Eligible 解决率约 75%，整体自动化率约 50%。", "Reduced support AHT from ~8 to ~3 minutes; AI Eligible resolution reached ~75% and overall automation ~50%."),
+          t("Eligible 问题占总咨询量约 68%，与整体自动化率口径自洽。", "Eligible issues made up ~68% of inquiries, consistent with the overall automation rate."),
+          t("AI 首答 P95 约 4.8 秒，单次调用成本约 0.2–0.4 元；新增机型与站点可直接复用。", "P95 first-response latency was ~4.8 seconds at ~¥0.2–0.4 per call, with direct reuse for new models and marketplaces.")
+        ]
+      },
+      {
+        anchor: "project-listing",
+        period: "2024.09 — 2026.07",
+        role: t("AI 产品经理", "AI Product Manager"),
+        title: t("Amazon Listing 内容生产 Copilot", "Amazon Listing Content Copilot"),
+        summary: t(
+          "面向 SKU、站点与多语言市场增长带来的重复内容工作，搭建 LLM + RAG + Workflow 链路，聚焦生产效率、事实一致性与可控成本；首期覆盖 6 名运营、80+ 个重点 SKU。",
+          "Built an LLM + RAG + Workflow pipeline for repetitive content work across growing SKUs, marketplaces, and languages, focusing on efficiency, factual consistency, and controlled cost; initially covering six operators and 80+ priority SKUs."
+        ),
+        work: [
+          t("负责需求拆解、产品方案、指标设计与上线迭代，明确 AI 生成、人工审核与异常回退边界。", "Owned requirement decomposition, product design, metrics, and release iteration, with explicit boundaries for AI generation, human review, and exception fallback."),
+          t("通过结构化 Prompt / Schema、商品事实约束与审核规则降低规格幻觉和多语言不一致风险。", "Used structured prompts, schemas, product-fact constraints, and review rules to reduce specification hallucinations and multilingual inconsistency."),
+          t("以一次审核通过率、人工修改幅度、生成耗时与调用成本定位 Bad Case。", "Used first-pass approval, edit magnitude, generation time, and call cost to identify bad cases.")
+        ],
+        impact: [
+          t("单 SKU 核心内容准备时间由约 90 分钟降至约 23 分钟。", "Cut core per-SKU content preparation from ~90 to ~23 minutes."),
+          t("无需结构性重写即可进入发布审核的任务占比约 78%。", "About 78% of tasks entered publication review without structural rewrites."),
+          t("完整 Workflow 调用成本约 0.8–1.3 元，P95 生成耗时约 31 秒；新增 SKU / 站点边际接入成本接近于零。", "Full-workflow cost was ~¥0.8–1.3 with ~31-second P95 generation time; marginal onboarding cost for new SKUs and marketplaces was near zero.")
+        ]
+      },
+      {
+        anchor: "project-docs",
+        period: t("2023.08 起", "From 2023.08"),
+        role: t("AI 产品经理", "AI Product Manager"),
+        title: t("物流履约智能受理平台 — 多模态单据理解与自动录入", "Intelligent Logistics Intake — Multimodal Document Understanding"),
+        summary: t(
+          "面向来源与格式复杂的物流托书、提单等资料，横向评估传统 OCR、OCR + 规则 + LLM 与端到端多模态路线，取消新客户模板配置，将交付形态从「一客一版」转为标准化复用。",
+          "For complex logistics booking forms and bills of lading, compared traditional OCR, OCR + rules + LLM, and end-to-end multimodal routes, eliminating per-client template setup and moving delivery from one-off versions to standardized reuse."
+        ),
+        work: [
+          t("作为项目 Owner 负责需求分析、技术路线选择、产品方案、评测标准、研发推进、UAT 验收与客户交付复盘。", "As project owner, led requirements, technical-route selection, product design, evaluation standards, engineering delivery, UAT, and client retrospectives."),
+          t("组织 10 家客户、150 份真实单据建立评测集，统一字段 Schema / JSON 输出。", "Built an evaluation set from 150 real documents across 10 clients and standardized field schemas and JSON output."),
+          t("设计原文复核、规则校验、风险分级、失败转人工与 API 写入链路，人工仅需确认标红字段。", "Designed source review, rule validation, risk tiers, failure handoff, and API write-back, so humans only confirm highlighted fields."),
+          t("基于准确率上限、新客户接入边际成本与兜底可控性切换至端到端多模态，停止继续堆叠规则模板。", "Switched to end-to-end multimodal processing based on the accuracy ceiling, marginal client-onboarding cost, and fallback controllability, rather than adding more rule templates.")
+        ],
+        impact: [
+          t("字段准确率由约 60%–70% 提升至 90%+；整票一次通过率约 63%。", "Raised field accuracy from ~60%–70% to 90%+, with ~63% whole-document first-pass approval."),
+          t("单票录入及复核时间由约 30 分钟降至 13 分钟。", "Cut entry plus review time from ~30 to 13 minutes per shipment."),
+          t("方案复用至 3 家企业客户，同类项目交付周期由约 1 个月缩短至 2 周。", "Reused the solution for three enterprise clients and cut similar delivery cycles from ~one month to two weeks.")
         ]
       },
       {
         anchor: "project-rag",
-        period: "2024.10 — 2026.06",
+        period: t("2023.08 起", "From 2023.08"),
         role: t("AI 产品经理", "AI Product Manager"),
-        title: t("系统操作知识库问答系统（RAG）", "RAG Knowledge-base Q&A for System Operations"),
+        title: t("企业智能服务平台 — 可信知识问答", "Enterprise AI Service — Trusted Knowledge Q&A"),
         summary: t(
-          "面向公司长期服务的 11 家企业客户，将分散在飞书和客服经验中的 550 余个操作及运维问题重构为可治理、可评估、可持续迭代的企业知识基础设施。",
-          "For 11 long-term enterprise clients, restructured 550+ operation and maintenance issues scattered across Feishu and support experience into governable, evaluable, and continuously improvable knowledge infrastructure."
+          "基于约 1,000 页业务文档及 550 条历史咨询构建企业知识库，通过权限、版本、证据与 Bad Case 回归机制，将一次性交付升级为可持续维护的 AI 服务能力。",
+          "Built an enterprise knowledge base from ~1,000 pages of business documents and 550 historical inquiries, using permissions, versions, evidence controls, and bad-case regression to turn a one-off delivery into a maintainable AI service."
         ),
         work: [
-          t("制定「知识治理—客服辅助—低风险自动处理—复杂问题转人工」的分阶段落地路径，明确 AI 能力边界、风险等级和上线节奏。", "Defined a phased path from knowledge governance to support assistance, low-risk automation, and human handoff for complex issues, with explicit AI boundaries, risk levels, and release pacing."),
-          t("建立面向 11 家客户的多租户知识架构，统一分类、版本、权限、责任人和有效期管理机制。", "Built a multi-tenant knowledge architecture for 11 clients with unified classification, version, permission, owner, and validity management."),
-          t("设计混合检索、元数据过滤、重排序、来源引用及风险路由方案，控制知识误召回和模型幻觉。", "Designed hybrid retrieval, metadata filtering, reranking, citations, and risk routing to control retrieval errors and hallucinations."),
-          t("搭建覆盖召回、答案、风险判断及工单字段的分层评测体系，通过 Bad Case 归因持续优化知识、检索和 Prompt。", "Built layered evaluation for retrieval, answers, risk judgments, and ticket fields, using bad-case attribution to improve knowledge, retrieval, and prompts."),
-          t("推动 Agent 与运维平台打通，实现标准问题回答、信息补全、复杂问题转人工及新增需求自动建单。", "Connected the Agent to the operations platform for standard answers, information completion, human handoff, and automatic ticket creation for new requests.")
+          t("负责 RAG 产品方案、评测体系、灰度策略与迭代。", "Owned the RAG product solution, evaluation system, staged rollout, and iteration."),
+          t("定义 Chunk / Metadata 策略与客户 / 角色 / 产品版本三级权限。", "Defined Chunk/Metadata strategy and three-level permissions across client, role, and product version."),
+          t("建立知识更新与「证据不足转人工」机制，控制无依据回答风险。", "Established knowledge-update and insufficient-evidence handoff mechanisms to control unsupported answers."),
+          t("将 Bad Case 拆分至 Retrieval / Ranking / Generation / Knowledge 层定位根因，并纳入回归测试。", "Attributed bad cases across Retrieval, Ranking, Generation, and Knowledge layers and added them to regression testing.")
         ],
         impact: [
-          t("将平均响应时间由约半小时缩短至分钟级，标准问题自动解决率达到约 60%，重复咨询下降约 50%。", "Cut average response time from about half an hour to minutes, reached ~60% auto-resolution for standard questions, and reduced repeat inquiries by ~50%."),
-          t("释放 5 名客服的重复检索与基础答疑成本，使其转向复杂运维处理、知识维护及客户需求跟进。", "Freed five support staff from repetitive lookup and basic Q&A so they could focus on complex operations, knowledge maintenance, and client follow-up."),
-          t("沉淀知识治理、RAG 评测、风险控制与 Agent 编排能力，形成可面向不同客户和产品模块复用的标准化解决方案。", "Standardized knowledge governance, RAG evaluation, risk control, and Agent orchestration for reuse across clients and product modules.")
-        ]
-      },
-      {
-        anchor: "project-warehouse",
-        period: "2023.10 — 2024.05",
-        role: t("产品经理", "Product Manager"),
-        title: t("仓储管理系统", "Warehouse Management System"),
-        summary: t(
-          "针对仓库依赖人工台账和员工经验、物料难找、出入库记录不完整及缺料发现滞后等问题，在有限研发资源下建设轻量化仓储管理系统。",
-          "Built a lightweight warehouse-management system with limited engineering resources to address experience-based operations, slow material search, incomplete stock records, and late shortage discovery."
-        ),
-        work: [
-          t("调研物料存放、领用、归还及盘点流程，识别物料、库位、库存和流转记录缺少统一关联的核心问题。", "Researched storage, issue, return, and stocktaking flows and identified the missing unified relationship among materials, locations, inventory, and movement records."),
-          t("结合业务风险与 2 名研发资源，优先建设物料台账、库位、出入库、库存查询和盘点能力，并补充退库、缺料预警及权限管理。", "With two engineers and explicit business-risk constraints, prioritized material ledgers, locations, stock movements, inventory search, and stocktaking, then added returns, shortage alerts, and permissions."),
-          t("设计物料、库位、库存和操作记录的数据关系，明确入库、领用、归还、移库及盘点差异处理规则。", "Designed the data relationships among materials, locations, inventory, and operation records, with rules for receipt, issue, return, transfer, and stocktaking differences."),
-          t("协调研发完成开发、测试和客户上线，推动历史物料及库位数据治理，并通过仓库进出时间登记表验证上线效果。", "Coordinated development, testing, and client launch; governed legacy material and location data and verified results through warehouse entry and exit time records.")
-        ],
-        impact: [
-          t("核心仓储流程完成上线。", "Launched the core warehouse workflows."),
-          t("根据上线初期连续半个月统计，物料平均查找时间由约 30 分钟缩短至 3 分钟，月度盘点投入由约 3 人减少至 1 人。", "During the first half-month after launch, average material-search time fell from ~30 minutes to 3, and monthly stocktaking staffing dropped from about three people to one.")
+          t("以 550 条历史咨询为评测基线，首期标准问题自动解决率约 60%。", "Using 550 historical inquiries as the evaluation baseline, initial standard-question auto-resolution reached ~60%."),
+          t("重复咨询量下降约 50%。", "Reduced repeat inquiries by ~50%."),
+          t("权限分库、版本管理与 Bad Case 回归机制，使知识库成为可持续维护的 AI 服务能力。", "Permission-based knowledge separation, version management, and bad-case regression made the knowledge base a maintainable AI service.")
         ]
       }
     ].map((project, index) => ({

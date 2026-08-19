@@ -81,7 +81,7 @@ test("retrieves knowledge and streams the upstream answer", async () => {
     assert.equal(result.body, "测试成功");
     assert.equal(upstreamBody.model, "deepseek-v4-flash");
     assert.equal(upstreamBody.thinking.type, "disabled");
-    assert.match(upstreamBody.messages[1].content, /物流单证/);
+    assert.match(upstreamBody.messages[1].content, /物流履约智能受理平台/);
   } finally {
     global.fetch = originalFetch;
   }

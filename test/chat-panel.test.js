@@ -76,7 +76,7 @@ test("local fallback answers do not announce offline mode", () => {
 });
 
 test("project source links have stable in-page targets", () => {
-  for (const anchor of ["project-docs", "project-rag", "project-warehouse"]) {
+  for (const anchor of ["project-support", "project-listing", "project-docs", "project-rag"]) {
     assert.match(source, new RegExp(`anchor: "${anchor}"`));
   }
   assert.match(source, /id="\{\{ project\.anchor \}\}"/);
